@@ -1,0 +1,37 @@
+# Catalog Contract Validation
+
+`gameforge-skills` is consumed as a catalog, not a compiled package. The most valuable CI gate is therefore a contract check that catches broken metadata before an agent, docs site, or hub importer indexes the repo.
+
+## Local check
+
+```bash
+node scripts/validate-catalog-contracts.mjs
+```
+
+The default mode is release-friendly:
+
+- validates every `skills/*/SKILL.md` has YAML frontmatter and required metadata;
+- verifies skill directory names match `name`;
+- verifies versions are semver-like;
+- verifies declared skill references and context-block references exist;
+- verifies `combines_with`, `depends_on`, and `conflicts_with` point at existing skills;
+- validates every `packs/*/PACK.md` and its glue files;
+- checks the README skill-count badge against the catalog size;
+- warns, but does not fail, for roadmap pack skills that are not implemented yet.
+
+## Strict pack skill availability
+
+```bash
+GF_STRICT_PACK_SKILLS=1 node scripts/validate-catalog-contracts.mjs
+```
+
+Strict mode turns unavailable/planned pack skills into failures. Use it before publishing a pack as fully installable.
+
+## Current known warnings
+
+As of this guard, two existing packs intentionally reference planned skills:
+
+- `indie-essentials-pack`: `unity-savegame`, `unity-input`
+- `mobile-performance-pack`: `unity-memory`, `unity-gpu`
+
+The README catalog also omits `unity-project-context`; decide whether to list it publicly or keep it as internal/runtime support.

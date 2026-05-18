@@ -34,6 +34,13 @@ jobs:
           done
           if [ $errors -gt 0 ]; then exit 1; fi
 
+      - name: Check catalog contracts
+        run: node scripts/validate-catalog-contracts.mjs
+
+      - name: Check strict pack skill availability
+        run: GF_STRICT_PACK_SKILLS=1 node scripts/validate-catalog-contracts.mjs
+        continue-on-error: true
+
       - name: Check for broken internal links
         run: |
           for skill_dir in skills/*/; do
