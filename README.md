@@ -73,6 +73,7 @@ cp -r gameforge-skills/skills/unity-netcode ~/.your-agent/skills/
 | Skill | Description | Difficulty |
 |-------|-------------|------------|
 | [unity-architect](skills/unity-architect/) | Project architecture generation — folder structure, design patterns, framework selection | ★★☆ |
+| [unity-project-context](skills/unity-project-context/) | Persistent project context — decisions, baselines, conventions, and session continuity | ★★☆ |
 | [game-design-doc](skills/game-design-doc/) | GDD (Game Design Document) creation and analysis | ★☆☆ |
 
 ### ✨ Graphics & Rendering

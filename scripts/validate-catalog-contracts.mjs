@@ -154,9 +154,25 @@ if (existsSync(readmePath)) {
   if (badge && Number(badge[1]) !== skillNames.size) {
     fail(`README skill badge says ${badge[1]} but skills/ contains ${skillNames.size}`);
   }
-  const catalogLinks = [...readme.matchAll(/\| \[([^\]]+)\]\(skills\/[^)]+\)/g)].map((m) => m[1]);
+  const catalogMatches = [...readme.matchAll(/\| \[([^\]]+)\]\(skills\/([^)\/]+)\/\)/g)];
+  const catalogLinks = catalogMatches.map((m) => m[1]);
+  const catalogTargets = catalogMatches.map((m) => m[2]);
+  const duplicateLabels = catalogLinks.filter((skill, index) => catalogLinks.indexOf(skill) !== index);
+  const duplicateTargets = catalogTargets.filter((skill, index) => catalogTargets.indexOf(skill) !== index);
+  for (const skill of new Set(duplicateLabels)) fail(`README catalog lists skill label '${skill}' more than once`);
+  for (const skill of new Set(duplicateTargets)) fail(`README catalog links to skill '${skill}' more than once`);
   for (const skill of skillNames) {
-    if (!catalogLinks.includes(skill)) warn(`README catalog does not list skill '${skill}'`);
+    if (!catalogLinks.includes(skill)) fail(`README catalog does not list skill '${skill}'`);
+    if (!catalogTargets.includes(skill)) fail(`README catalog does not link skill '${skill}'`);
+  }
+  for (const skill of catalogLinks) {
+    if (!skillNames.has(skill)) fail(`README catalog lists unknown skill label '${skill}'`);
+  }
+  for (const skill of catalogTargets) {
+    if (!skillNames.has(skill)) fail(`README catalog links unknown skill directory '${skill}'`);
+  }
+  if (catalogLinks.length !== skillNames.size) {
+    fail(`README catalog lists ${catalogLinks.length} skills but skills/ contains ${skillNames.size}`);
   }
 }
 

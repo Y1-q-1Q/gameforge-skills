@@ -16,7 +16,7 @@ The default mode is release-friendly:
 - verifies declared skill references and context-block references exist;
 - verifies `combines_with`, `depends_on`, and `conflicts_with` point at existing skills;
 - validates every `packs/*/PACK.md` and its glue files;
-- checks the README skill-count badge against the catalog size;
+- checks the README skill-count badge and public catalog table against the catalog size;
 - warns, but does not fail, for roadmap pack skills that are not implemented yet.
 
 ## Strict pack skill availability
@@ -34,4 +34,4 @@ As of this guard, two existing packs intentionally reference planned skills:
 - `indie-essentials-pack`: `unity-savegame`, `unity-input`
 - `mobile-performance-pack`: `unity-memory`, `unity-gpu`
 
-The README catalog also omits `unity-project-context`; decide whether to list it publicly or keep it as internal/runtime support.
+The public README catalog is expected to list every implemented `skills/*` directory, including runtime/support skills such as `unity-project-context`, so docs, hub importers, and CI all agree on the visible catalog.
