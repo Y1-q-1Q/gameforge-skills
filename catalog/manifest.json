@@ -1,0 +1,607 @@
+{
+  "schema": "gameforge.skills.catalogManifest.v1",
+  "generated_from": "scripts/generate-catalog-manifest.mjs",
+  "counts": {
+    "skills": 19,
+    "packs": 5,
+    "planned_pack_skills": 4
+  },
+  "skills": [
+    {
+      "name": "game-design-doc",
+      "version": "2.0.0",
+      "description": "Create, analyze, and iterate on Game Design Documents (GDD) for any game genre",
+      "engine": "any",
+      "category": "design",
+      "license": "Apache-2.0",
+      "path": "skills/game-design-doc",
+      "references": [
+        "references/balance-design.md",
+        "references/gdd-template.md",
+        "references/monetization-models.md"
+      ],
+      "composition": {
+        "combines_with": [
+          "ue5-blueprint",
+          "ue5-multiplayer",
+          "unity-architect",
+          "unity-netcode"
+        ],
+        "depends_on": [],
+        "conflicts_with": []
+      }
+    },
+    {
+      "name": "ue5-blueprint",
+      "version": "2.0.0",
+      "description": "Design Blueprint architecture, C++ integration patterns, and performance optimization for Unreal Engine 5",
+      "engine": "unreal",
+      "category": "architecture",
+      "license": "Apache-2.0",
+      "path": "skills/ue5-blueprint",
+      "references": [
+        "references/blueprint-cpp-boundary.md",
+        "references/gas-setup.md",
+        "references/subsystem-patterns.md"
+      ],
+      "composition": {
+        "combines_with": [
+          "game-design-doc",
+          "ue5-materials",
+          "ue5-multiplayer"
+        ],
+        "depends_on": [],
+        "conflicts_with": []
+      }
+    },
+    {
+      "name": "ue5-materials",
+      "version": "2.0.0",
+      "description": "Create materials, leverage Nanite and Lumen, virtual textures, and material optimization for Unreal Engine 5",
+      "engine": "unreal",
+      "category": "rendering",
+      "license": "Apache-2.0",
+      "path": "skills/ue5-materials",
+      "references": [
+        "references/material-optimization.md",
+        "references/material-patterns.md",
+        "references/nanite-lumen.md"
+      ],
+      "composition": {
+        "combines_with": [
+          "game-design-doc",
+          "ue5-blueprint",
+          "ue5-multiplayer"
+        ],
+        "depends_on": [],
+        "conflicts_with": []
+      }
+    },
+    {
+      "name": "ue5-multiplayer",
+      "version": "2.0.0",
+      "description": "Implement multiplayer in Unreal Engine 5: replication, RPCs, dedicated servers, and EOS integration",
+      "engine": "unreal",
+      "category": "networking",
+      "license": "Apache-2.0",
+      "path": "skills/ue5-multiplayer",
+      "references": [
+        "references/dedicated-server.md",
+        "references/eos-integration.md",
+        "references/replication-guide.md"
+      ],
+      "composition": {
+        "combines_with": [
+          "game-design-doc",
+          "ue5-blueprint"
+        ],
+        "depends_on": [],
+        "conflicts_with": []
+      }
+    },
+    {
+      "name": "unity-addressables",
+      "version": "2.0.0",
+      "description": "Configure and optimize Unity Addressables for asset management — loading patterns, memory management, and CDN delivery workflows",
+      "engine": "unity",
+      "category": "build",
+      "license": "Apache-2.0",
+      "path": "skills/unity-addressables",
+      "references": [
+        "references/hybridclr-integration.md",
+        "references/loading-patterns.md",
+        "references/remote-delivery.md",
+        "references/setup-and-groups.md"
+      ],
+      "composition": {
+        "combines_with": [
+          "unity-build",
+          "unity-hybridclr",
+          "unity-netcode",
+          "unity-performance"
+        ],
+        "depends_on": [],
+        "conflicts_with": []
+      }
+    },
+    {
+      "name": "unity-animation",
+      "version": "2.0.0",
+      "description": "Configure Animator controllers, state machines, blend trees, Timeline, procedural animation, and tweening libraries",
+      "engine": "unity",
+      "category": "animation",
+      "license": "Apache-2.0",
+      "path": "skills/unity-animation",
+      "references": [
+        "references/animator-patterns.md",
+        "references/procedural-animation.md",
+        "references/timeline-playable.md"
+      ],
+      "composition": {
+        "combines_with": [
+          "unity-ecs",
+          "unity-performance",
+          "unity-ui"
+        ],
+        "depends_on": [],
+        "conflicts_with": []
+      }
+    },
+    {
+      "name": "unity-architect",
+      "version": "2.0.0",
+      "description": "Generate production-ready Unity project architectures from game descriptions — folder structure, design patterns, and assembly definitions",
+      "engine": "unity",
+      "category": "architecture",
+      "license": "Apache-2.0",
+      "path": "skills/unity-architect",
+      "references": [
+        "references/architecture-patterns.md",
+        "references/assembly-definitions.md",
+        "references/design-patterns.md",
+        "references/folder-structures.md"
+      ],
+      "composition": {
+        "combines_with": [
+          "unity-addressables",
+          "unity-ecs",
+          "unity-netcode",
+          "unity-performance",
+          "unity-testing"
+        ],
+        "depends_on": [],
+        "conflicts_with": []
+      }
+    },
+    {
+      "name": "unity-audio",
+      "version": "2.0.0",
+      "description": "Set up audio systems with pooled sources, mixer control, spatial audio, and middleware integration",
+      "engine": "unity",
+      "category": "audio",
+      "license": "Apache-2.0",
+      "path": "skills/unity-audio",
+      "references": [
+        "references/adaptive-audio.md",
+        "references/audio-optimization.md",
+        "references/audio-system.md"
+      ],
+      "composition": {
+        "combines_with": [
+          "unity-addressables",
+          "unity-performance"
+        ],
+        "depends_on": [],
+        "conflicts_with": []
+      }
+    },
+    {
+      "name": "unity-build",
+      "version": "2.0.0",
+      "description": "Automate multi-platform builds, CI/CD pipelines, and release workflows for Unity projects",
+      "engine": "unity",
+      "category": "build",
+      "license": "Apache-2.0",
+      "path": "skills/unity-build",
+      "references": [
+        "references/build-cicd.md",
+        "references/release-workflow.md",
+        "references/size-optimization.md"
+      ],
+      "composition": {
+        "combines_with": [
+          "unity-addressables",
+          "unity-hybridclr",
+          "unity-performance",
+          "unity-testing"
+        ],
+        "depends_on": [],
+        "conflicts_with": []
+      }
+    },
+    {
+      "name": "unity-ecs",
+      "version": "2.0.0",
+      "description": "Implement ECS/DOTS architecture with Jobs System and Burst Compiler for high-performance Unity games",
+      "engine": "unity",
+      "category": "architecture",
+      "license": "Apache-2.0",
+      "path": "skills/unity-ecs",
+      "references": [
+        "references/baking-subscene.md",
+        "references/ecs-quickstart.md",
+        "references/hybrid-patterns.md",
+        "references/structural-changes.md"
+      ],
+      "composition": {
+        "combines_with": [
+          "unity-architect",
+          "unity-netcode",
+          "unity-performance"
+        ],
+        "depends_on": [],
+        "conflicts_with": []
+      }
+    },
+    {
+      "name": "unity-editor-tools",
+      "version": "2.0.0",
+      "description": "Create custom inspectors, editor windows, property drawers, gizmos, and workflow automation tools for Unity Editor",
+      "engine": "unity",
+      "category": "tools",
+      "license": "Apache-2.0",
+      "path": "skills/unity-editor-tools",
+      "references": [
+        "references/asset-pipeline.md",
+        "references/editor-tools.md",
+        "references/handles-scene-tools.md"
+      ],
+      "composition": {
+        "combines_with": [
+          "unity-architect",
+          "unity-build"
+        ],
+        "depends_on": [],
+        "conflicts_with": []
+      }
+    },
+    {
+      "name": "unity-hybridclr",
+      "version": "2.0.0",
+      "description": "Set up HybridCLR hot-reload for Unity — assembly splitting, metadata patching, and differential update strategies",
+      "engine": "unity",
+      "category": "build",
+      "license": "Apache-2.0",
+      "path": "skills/unity-hybridclr",
+      "references": [
+        "references/assembly-splitting.md",
+        "references/build-pipeline.md",
+        "references/differential-update.md",
+        "references/runtime-loading.md",
+        "references/setup-guide.md"
+      ],
+      "composition": {
+        "combines_with": [
+          "unity-addressables",
+          "unity-build",
+          "unity-netcode"
+        ],
+        "depends_on": [],
+        "conflicts_with": []
+      }
+    },
+    {
+      "name": "unity-localization",
+      "version": "2.0.0",
+      "description": "Set up Unity Localization package for multi-language support with string tables, asset localization, and translation workflows",
+      "engine": "unity",
+      "category": "ui",
+      "license": "Apache-2.0",
+      "path": "skills/unity-localization",
+      "references": [
+        "references/cjk-rtl-guide.md",
+        "references/localization-setup.md",
+        "references/translation-pipeline.md"
+      ],
+      "composition": {
+        "combines_with": [
+          "unity-addressables",
+          "unity-build",
+          "unity-ui"
+        ],
+        "depends_on": [],
+        "conflicts_with": []
+      }
+    },
+    {
+      "name": "unity-netcode",
+      "version": "2.0.0",
+      "description": "Production-ready multiplayer networking for Unity — frame-sync, state-sync, and rollback",
+      "engine": "unity",
+      "category": "networking",
+      "license": "Apache-2.0",
+      "path": "skills/unity-netcode",
+      "references": [
+        "references/frame-sync-patterns.md",
+        "references/rollback-netcode.md",
+        "references/state-sync-patterns.md"
+      ],
+      "composition": {
+        "combines_with": [
+          "unity-addressables",
+          "unity-architect",
+          "unity-hybridclr",
+          "unity-performance"
+        ],
+        "depends_on": [],
+        "conflicts_with": []
+      }
+    },
+    {
+      "name": "unity-performance",
+      "version": "2.0.0",
+      "description": "Profile and optimize Unity game performance — CPU, GPU, memory, loading, and platform-specific budgets",
+      "engine": "unity",
+      "category": "build",
+      "license": "Apache-2.0",
+      "path": "skills/unity-performance",
+      "references": [
+        "references/jobs-burst-guide.md",
+        "references/memory-management.md",
+        "references/optimization-guide.md",
+        "references/platform-specific.md"
+      ],
+      "composition": {
+        "combines_with": [
+          "unity-addressables",
+          "unity-animation",
+          "unity-ecs",
+          "unity-shader",
+          "unity-ui"
+        ],
+        "depends_on": [],
+        "conflicts_with": []
+      }
+    },
+    {
+      "name": "unity-project-context",
+      "version": "2.0.0",
+      "description": "Maintain persistent project context across AI coding sessions — architecture decisions, performance baselines, and team knowledge",
+      "engine": "unity",
+      "category": "tools",
+      "license": "Apache-2.0",
+      "path": "skills/unity-project-context",
+      "references": [
+        "references/context-schema.md",
+        "references/decision-patterns.md"
+      ],
+      "composition": {
+        "combines_with": [
+          "unity-architect",
+          "unity-build",
+          "unity-performance"
+        ],
+        "depends_on": [],
+        "conflicts_with": []
+      }
+    },
+    {
+      "name": "unity-shader",
+      "version": "2.0.0",
+      "description": "Generate ShaderLab/HLSL code for Unity's URP, HDRP, and Built-in render pipelines — shaders, VFX, and post-processing",
+      "engine": "unity",
+      "category": "rendering",
+      "license": "Apache-2.0",
+      "path": "skills/unity-shader",
+      "references": [
+        "references/effect-recipes.md",
+        "references/mobile-optimization.md",
+        "references/shader-math.md",
+        "references/urp-shader-patterns.md"
+      ],
+      "composition": {
+        "combines_with": [
+          "unity-animation",
+          "unity-performance",
+          "unity-ui"
+        ],
+        "depends_on": [],
+        "conflicts_with": []
+      }
+    },
+    {
+      "name": "unity-testing",
+      "version": "2.0.0",
+      "description": "Set up Unity Test Framework with EditMode and PlayMode tests, test architecture, and CI integration",
+      "engine": "unity",
+      "category": "testing",
+      "license": "Apache-2.0",
+      "path": "skills/unity-testing",
+      "references": [
+        "references/ci-testing.md",
+        "references/game-test-patterns.md",
+        "references/test-framework.md"
+      ],
+      "composition": {
+        "combines_with": [
+          "unity-architect",
+          "unity-build",
+          "unity-performance"
+        ],
+        "depends_on": [],
+        "conflicts_with": []
+      }
+    },
+    {
+      "name": "unity-ui",
+      "version": "2.0.0",
+      "description": "Generate UGUI and UI Toolkit code with responsive layouts, data binding, animation, and game-specific UI patterns",
+      "engine": "unity",
+      "category": "ui",
+      "license": "Apache-2.0",
+      "path": "skills/unity-ui",
+      "references": [
+        "references/game-ui-patterns.md",
+        "references/responsive-layout.md",
+        "references/ui-architecture.md"
+      ],
+      "composition": {
+        "combines_with": [
+          "unity-addressables",
+          "unity-animation",
+          "unity-localization",
+          "unity-performance"
+        ],
+        "depends_on": [],
+        "conflicts_with": []
+      }
+    }
+  ],
+  "packs": [
+    {
+      "name": "ecs-migration-pack",
+      "version": "1.0.0",
+      "description": "Gradual migration from MonoBehaviour to DOTS/ECS without rewriting your entire game",
+      "engine": "unity",
+      "path": "packs/ecs-migration-pack",
+      "skills": [
+        "unity-architect",
+        "unity-ecs",
+        "unity-performance"
+      ],
+      "implemented_skills": [
+        "unity-architect",
+        "unity-ecs",
+        "unity-performance"
+      ],
+      "planned_skills": [],
+      "install_order": [
+        "unity-architect",
+        "unity-ecs",
+        "unity-performance"
+      ],
+      "glue": [
+        "glue/burst-job-examples.md",
+        "glue/component-mapping.md",
+        "glue/migration-strategy.md"
+      ]
+    },
+    {
+      "name": "indie-essentials-pack",
+      "version": "1.0.0",
+      "description": "Essential skills for solo indie developers — architecture, saves, audio, input, and polish",
+      "engine": "unity",
+      "path": "packs/indie-essentials-pack",
+      "skills": [
+        "unity-architect",
+        "unity-audio",
+        "unity-input",
+        "unity-savegame",
+        "unity-ui"
+      ],
+      "implemented_skills": [
+        "unity-architect",
+        "unity-audio",
+        "unity-ui"
+      ],
+      "planned_skills": [
+        "unity-input",
+        "unity-savegame"
+      ],
+      "install_order": [
+        "unity-architect",
+        "unity-audio",
+        "unity-input",
+        "unity-savegame",
+        "unity-ui"
+      ],
+      "glue": [
+        "glue/polish-checklist.md",
+        "glue/quick-start-template.md",
+        "glue/solo-workflow.md"
+      ]
+    },
+    {
+      "name": "mobile-performance-pack",
+      "version": "1.0.0",
+      "description": "Complete mobile game performance optimization — from profiling to production-ready 60fps",
+      "engine": "unity",
+      "path": "packs/mobile-performance-pack",
+      "skills": [
+        "unity-audio",
+        "unity-gpu",
+        "unity-memory",
+        "unity-performance"
+      ],
+      "implemented_skills": [
+        "unity-audio",
+        "unity-performance"
+      ],
+      "planned_skills": [
+        "unity-gpu",
+        "unity-memory"
+      ],
+      "install_order": [
+        "unity-audio",
+        "unity-gpu",
+        "unity-memory",
+        "unity-performance"
+      ],
+      "glue": [
+        "glue/budget-calculator.md",
+        "glue/optimization-checklist.md",
+        "glue/profiling-workflow.md"
+      ]
+    },
+    {
+      "name": "multiplayer-hotupdate",
+      "version": "1.0.0",
+      "description": "Complete multiplayer game with hot-update — the holy grail of mobile game dev",
+      "engine": "unity",
+      "path": "packs/multiplayer-hotupdate",
+      "skills": [
+        "unity-addressables",
+        "unity-architect",
+        "unity-hybridclr",
+        "unity-netcode"
+      ],
+      "implemented_skills": [
+        "unity-addressables",
+        "unity-architect",
+        "unity-hybridclr",
+        "unity-netcode"
+      ],
+      "planned_skills": [],
+      "install_order": [
+        "unity-addressables",
+        "unity-architect",
+        "unity-hybridclr",
+        "unity-netcode"
+      ],
+      "glue": [
+        "glue/deployment-pipeline.md",
+        "glue/network-hotupdate-bridge.md"
+      ]
+    },
+    {
+      "name": "unity-performance-starter",
+      "version": "0.1.0",
+      "description": "Starter pack for evidence-based Unity performance diagnosis",
+      "engine": "unity",
+      "path": "packs/unity-performance-starter",
+      "skills": [
+        "unity-performance"
+      ],
+      "implemented_skills": [
+        "unity-performance"
+      ],
+      "planned_skills": [],
+      "install_order": [
+        "unity-performance"
+      ],
+      "glue": [
+        "glue/diagnosis-report-workflow.md"
+      ]
+    }
+  ]
+}
