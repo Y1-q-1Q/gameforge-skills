@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 import { readdirSync, readFileSync, statSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, isAbsolute } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = process.cwd();
+const scriptDir = dirname(fileURLToPath(import.meta.url));
+const root = dirname(scriptDir);
 const outArg = process.argv[2] ?? join('catalog', 'manifest.json');
 const outPath = isAbsolute(outArg) ? outArg : join(root, outArg);
 
@@ -92,7 +94,7 @@ const packs = listDirs(join(root, 'packs')).map((dir) => {
     skills: declaredSkills,
     implemented_skills: declaredSkills.filter((skill) => skillNames.has(skill)),
     planned_skills: declaredSkills.filter((skill) => !skillNames.has(skill)),
-    install_order: listItems(block(fm, 'install_order')).sort(),
+    install_order: listItems(block(fm, 'install_order')),
     glue: filesFromYamlEntries(block(fm, 'glue')).sort(),
   };
 });

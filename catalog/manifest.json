@@ -477,8 +477,8 @@
       "planned_skills": [],
       "install_order": [
         "unity-architect",
-        "unity-ecs",
-        "unity-performance"
+        "unity-performance",
+        "unity-ecs"
       ],
       "glue": [
         "glue/burst-job-examples.md",
@@ -510,10 +510,10 @@
       ],
       "install_order": [
         "unity-architect",
-        "unity-audio",
         "unity-input",
-        "unity-savegame",
-        "unity-ui"
+        "unity-ui",
+        "unity-audio",
+        "unity-savegame"
       ],
       "glue": [
         "glue/polish-checklist.md",
@@ -542,10 +542,10 @@
         "unity-memory"
       ],
       "install_order": [
-        "unity-audio",
-        "unity-gpu",
+        "unity-performance",
         "unity-memory",
-        "unity-performance"
+        "unity-gpu",
+        "unity-audio"
       ],
       "glue": [
         "glue/budget-calculator.md",
@@ -573,8 +573,8 @@
       ],
       "planned_skills": [],
       "install_order": [
-        "unity-addressables",
         "unity-architect",
+        "unity-addressables",
         "unity-hybridclr",
         "unity-netcode"
       ],

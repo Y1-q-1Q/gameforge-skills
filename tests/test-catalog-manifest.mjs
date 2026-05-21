@@ -1,16 +1,41 @@
 #!/usr/bin/env node
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
-const root = process.cwd();
+const testDir = dirname(fileURLToPath(import.meta.url));
+const root = dirname(testDir);
 const out = join(mkdtempSync(join(tmpdir(), 'gf-catalog-manifest-')), 'manifest.json');
-execFileSync(process.execPath, ['scripts/generate-catalog-manifest.mjs', out], { cwd: root, stdio: 'inherit' });
+execFileSync(process.execPath, [join(root, 'scripts/generate-catalog-manifest.mjs'), out], { cwd: tmpdir(), stdio: 'inherit' });
 const manifest = JSON.parse(readFileSync(out, 'utf8'));
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
+}
+
+function frontmatter(path) {
+  const body = readFileSync(path, 'utf8');
+  const match = body.match(/^---\n([\s\S]*?)\n---\n/);
+  if (!match) throw new Error(`${path}: missing YAML frontmatter`);
+  return match[1];
+}
+
+function block(fm, key) {
+  const lines = fm.split('\n');
+  const start = lines.findIndex((line) => line === `${key}:`);
+  if (start < 0) return '';
+  const out = [];
+  for (let i = start + 1; i < lines.length; i += 1) {
+    if (/^[a-zA-Z_][\w-]*:/.test(lines[i])) break;
+    out.push(lines[i]);
+  }
+  return out.join('\n');
+}
+
+function listItems(text) {
+  return [...text.matchAll(/^\s+-\s+([a-zA-Z0-9_.\/-]+)\s*(?:#.*)?$/gm)].map((m) => m[1]);
 }
 
 assert(manifest.schema === 'gameforge.skills.catalogManifest.v1', 'schema should be stable v1');
@@ -42,6 +67,12 @@ for (const pack of manifest.packs) {
   assert(Array.isArray(pack.implemented_skills), `${pack.name}: implemented_skills should be an array`);
   assert(Array.isArray(pack.planned_skills), `${pack.name}: planned_skills should be an array`);
   assert(pack.implemented_skills.length + pack.planned_skills.length === pack.skills.length, `${pack.name}: implemented/planned partition should cover skills`);
+
+  const authoredInstallOrder = listItems(block(frontmatter(join(root, pack.path, 'PACK.md')), 'install_order'));
+  assert(
+    authoredInstallOrder.join(' > ') === pack.install_order.join(' > '),
+    `${pack.name}: install_order should preserve authored dependency order rather than alphabetical order`,
+  );
 }
 
 console.log(`✅ catalog manifest smoke passed (${manifest.skills.length} skills, ${manifest.packs.length} packs)`);
