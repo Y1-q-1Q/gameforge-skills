@@ -4,7 +4,8 @@
   "counts": {
     "skills": 19,
     "packs": 5,
-    "planned_pack_skills": 4
+    "planned_pack_skills": 4,
+    "planned_pack_skill_references": 8
   },
   "skills": [
     {
@@ -480,6 +481,11 @@
         "unity-performance",
         "unity-ecs"
       ],
+      "planned_skill_references": {
+        "skills": [],
+        "install_order": [],
+        "total": 0
+      },
       "glue": [
         "glue/burst-job-examples.md",
         "glue/component-mapping.md",
@@ -515,6 +521,17 @@
         "unity-audio",
         "unity-savegame"
       ],
+      "planned_skill_references": {
+        "skills": [
+          "unity-input",
+          "unity-savegame"
+        ],
+        "install_order": [
+          "unity-input",
+          "unity-savegame"
+        ],
+        "total": 4
+      },
       "glue": [
         "glue/polish-checklist.md",
         "glue/quick-start-template.md",
@@ -547,6 +564,17 @@
         "unity-gpu",
         "unity-audio"
       ],
+      "planned_skill_references": {
+        "skills": [
+          "unity-gpu",
+          "unity-memory"
+        ],
+        "install_order": [
+          "unity-memory",
+          "unity-gpu"
+        ],
+        "total": 4
+      },
       "glue": [
         "glue/budget-calculator.md",
         "glue/optimization-checklist.md",
@@ -578,6 +606,11 @@
         "unity-hybridclr",
         "unity-netcode"
       ],
+      "planned_skill_references": {
+        "skills": [],
+        "install_order": [],
+        "total": 0
+      },
       "glue": [
         "glue/deployment-pipeline.md",
         "glue/network-hotupdate-bridge.md"
@@ -599,6 +632,11 @@
       "install_order": [
         "unity-performance"
       ],
+      "planned_skill_references": {
+        "skills": [],
+        "install_order": [],
+        "total": 0
+      },
       "glue": [
         "glue/diagnosis-report-workflow.md"
       ]

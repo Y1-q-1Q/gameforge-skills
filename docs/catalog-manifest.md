@@ -33,8 +33,8 @@ node tests/test-catalog-validator-strict.mjs
 
 The v1 schema currently exposes:
 
-- `counts.skills`, `counts.packs`, `counts.planned_pack_skills`
+- `counts.skills`, `counts.packs`, `counts.planned_pack_skills`, `counts.planned_pack_skill_references`
 - `skills[]`: name, version, description, engine, category, license, path, references, composition
-- `packs[]`: name, version, description, engine, path, skills, implemented/planned skill partition, install order, glue references
+- `packs[]`: name, version, description, engine, path, skills, implemented/planned skill partition, install order, planned-skill reference inventory, glue references
 
-Warnings for planned pack skills are allowed when a pack intentionally references a future skill. Validation errors remain blocking for missing implemented paths, duplicate catalog entries, stale README skill rows, or stale generated manifest output.
+Warnings for planned pack skills are allowed when a pack intentionally references a future skill. The manifest mirrors those soft warnings through `packs[].planned_skill_references`: `skills[]` names planned entries from the pack's public skill list, `install_order[]` names planned entries that appear in the authored install sequence, and `total` counts both surfaces. `counts.planned_pack_skill_references` is the repo-level sum of those per-pack totals, so Hub/docs/Crown can display the same roadmap debt that the validator reports without scraping stderr. Validation errors remain blocking for missing implemented paths, duplicate catalog entries, stale README skill rows, or stale generated manifest output.

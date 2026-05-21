@@ -67,6 +67,13 @@ for (const pack of manifest.packs) {
   assert(Array.isArray(pack.implemented_skills), `${pack.name}: implemented_skills should be an array`);
   assert(Array.isArray(pack.planned_skills), `${pack.name}: planned_skills should be an array`);
   assert(pack.implemented_skills.length + pack.planned_skills.length === pack.skills.length, `${pack.name}: implemented/planned partition should cover skills`);
+  assert(pack.planned_skill_references && typeof pack.planned_skill_references === 'object', `${pack.name}: planned_skill_references should be present`);
+  assert(Array.isArray(pack.planned_skill_references.skills), `${pack.name}: planned_skill_references.skills should be an array`);
+  assert(Array.isArray(pack.planned_skill_references.install_order), `${pack.name}: planned_skill_references.install_order should be an array`);
+  assert(
+    pack.planned_skill_references.total === pack.planned_skill_references.skills.length + pack.planned_skill_references.install_order.length,
+    `${pack.name}: planned_skill_references.total should count all planned references`,
+  );
 
   const authoredInstallOrder = listItems(block(frontmatter(join(root, pack.path, 'PACK.md')), 'install_order'));
   assert(
@@ -74,5 +81,9 @@ for (const pack of manifest.packs) {
     `${pack.name}: install_order should preserve authored dependency order rather than alphabetical order`,
   );
 }
+
+const plannedReferenceTotal = manifest.packs.reduce((sum, pack) => sum + pack.planned_skill_references.total, 0);
+assert(manifest.counts.planned_pack_skill_references === plannedReferenceTotal, 'planned_pack_skill_references count should match per-pack totals');
+assert(manifest.counts.planned_pack_skill_references === 8, 'current roadmap packs should expose the 8 soft validator warnings as machine-readable references');
 
 console.log(`✅ catalog manifest smoke passed (${manifest.skills.length} skills, ${manifest.packs.length} packs)`);

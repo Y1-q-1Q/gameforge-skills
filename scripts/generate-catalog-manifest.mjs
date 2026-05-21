@@ -85,6 +85,9 @@ const packs = listDirs(join(root, 'packs')).map((dir) => {
   const name = dir.split('/').pop();
   const fm = frontmatter(join(dir, 'PACK.md'));
   const declaredSkills = listItems(block(fm, 'skills')).sort();
+  const installOrder = listItems(block(fm, 'install_order'));
+  const plannedFromSkills = declaredSkills.filter((skill) => !skillNames.has(skill));
+  const plannedFromInstallOrder = installOrder.filter((skill) => !skillNames.has(skill));
   return {
     name,
     version: scalar(fm, 'version'),
@@ -93,8 +96,13 @@ const packs = listDirs(join(root, 'packs')).map((dir) => {
     path: `packs/${name}`,
     skills: declaredSkills,
     implemented_skills: declaredSkills.filter((skill) => skillNames.has(skill)),
-    planned_skills: declaredSkills.filter((skill) => !skillNames.has(skill)),
-    install_order: listItems(block(fm, 'install_order')),
+    planned_skills: plannedFromSkills,
+    install_order: installOrder,
+    planned_skill_references: {
+      skills: plannedFromSkills,
+      install_order: plannedFromInstallOrder,
+      total: plannedFromSkills.length + plannedFromInstallOrder.length,
+    },
     glue: filesFromYamlEntries(block(fm, 'glue')).sort(),
   };
 });
@@ -106,6 +114,7 @@ const manifest = {
     skills: skills.length,
     packs: packs.length,
     planned_pack_skills: packs.reduce((sum, pack) => sum + pack.planned_skills.length, 0),
+    planned_pack_skill_references: packs.reduce((sum, pack) => sum + pack.planned_skill_references.total, 0),
   },
   skills,
   packs,
