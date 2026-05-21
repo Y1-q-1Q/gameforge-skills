@@ -1,0 +1,35 @@
+# Catalog Manifest Contract
+
+`catalog/manifest.json` is the machine-readable index for GameForge public skills and packs. It lets GameForge Hub, docs, CLIs, and future marketplace flows consume the same catalog truth without scraping `README.md` tables.
+
+## Source of truth
+
+- Skill entries are generated from `skills/*/SKILL.md` YAML frontmatter.
+- Pack entries are generated from `packs/*/PACK.md` YAML frontmatter.
+- The committed artifact is `catalog/manifest.json`.
+- The generator is `scripts/generate-catalog-manifest.mjs`.
+
+## Regenerate
+
+```bash
+node scripts/generate-catalog-manifest.mjs
+```
+
+## Verify before merge
+
+```bash
+node scripts/validate-catalog-contracts.mjs
+node tests/test-catalog-manifest.mjs
+```
+
+`tests/test-catalog-manifest.mjs` generates a temporary manifest and compares it with the committed `catalog/manifest.json`, so stale generated output fails locally before Crown integration.
+
+## Current shape
+
+The v1 schema currently exposes:
+
+- `counts.skills`, `counts.packs`, `counts.planned_pack_skills`
+- `skills[]`: name, version, description, engine, category, license, path, references, composition
+- `packs[]`: name, version, description, engine, path, skills, implemented/planned skill partition, install order, glue references
+
+Warnings for planned pack skills are allowed when a pack intentionally references a future skill. Validation errors remain blocking for missing implemented paths, duplicate catalog entries, stale README skill rows, or stale generated manifest output.
