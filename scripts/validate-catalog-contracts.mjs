@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -67,6 +69,33 @@ function inlineReferenceLists(text) {
     refs.push(...match[1].split(',').map((item) => item.trim()).filter(Boolean));
   }
   return refs;
+}
+
+function assertCatalogManifestFresh() {
+  const manifestPath = join(root, 'catalog', 'manifest.json');
+  if (!existsSync(manifestPath)) {
+    fail('catalog/manifest.json is missing; run node scripts/generate-catalog-manifest.mjs');
+    return;
+  }
+
+  const tempDir = mkdtempSync(join(tmpdir(), 'gf-catalog-contracts-'));
+  const generatedPath = join(tempDir, 'manifest.json');
+  try {
+    execFileSync(process.execPath, [join(root, 'scripts/generate-catalog-manifest.mjs'), generatedPath], {
+      cwd: '/',
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    const committed = read(manifestPath);
+    const generated = read(generatedPath);
+    if (committed !== generated) {
+      fail('catalog/manifest.json is stale; run node scripts/generate-catalog-manifest.mjs and commit the result');
+    }
+  } catch (error) {
+    fail(`catalog manifest freshness check could not run: ${error.message}`);
+  } finally {
+    rmSync(tempDir, { recursive: true, force: true });
+  }
 }
 
 const skillDirs = listDirs(join(root, 'skills'));
@@ -177,6 +206,8 @@ if (existsSync(readmePath)) {
     fail(`README catalog lists ${catalogLinks.length} skills but skills/ contains ${skillNames.size}`);
   }
 }
+
+assertCatalogManifestFresh();
 
 for (const warning of warnings) console.warn(`⚠️  ${warning}`);
 if (warnings.length) {
