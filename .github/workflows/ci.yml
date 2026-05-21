@@ -40,6 +40,9 @@ jobs:
       - name: Check catalog manifest freshness
         run: node tests/test-catalog-manifest.mjs
 
+      - name: Check catalog validator strict/soft behavior
+        run: node tests/test-catalog-validator-strict.mjs
+
       - name: Check strict pack skill availability
         run: GF_STRICT_PACK_SKILLS=1 node scripts/validate-catalog-contracts.mjs
         continue-on-error: true

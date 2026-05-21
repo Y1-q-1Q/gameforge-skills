@@ -179,9 +179,12 @@ if (existsSync(readmePath)) {
 }
 
 for (const warning of warnings) console.warn(`⚠️  ${warning}`);
+if (warnings.length) {
+  console.warn(`⚠️  Catalog contract validation emitted ${warnings.length} warning(s); set GF_STRICT_PACK_SKILLS=1 to make planned pack skills blocking.`);
+}
 if (errors.length) {
   console.error(`\n❌ Catalog contract validation failed with ${errors.length} error(s):`);
   for (const error of errors) console.error(` - ${error}`);
   process.exit(1);
 }
-console.log(`✅ Catalog contract validation passed (${skillNames.size} skills, ${packDirs.length} packs)`);
+console.log(`✅ Catalog contract validation passed (${skillNames.size} skills, ${packDirs.length} packs, ${warnings.length} warning(s))`);

@@ -22,9 +22,12 @@ node scripts/generate-catalog-manifest.mjs
 ```bash
 node scripts/validate-catalog-contracts.mjs
 node tests/test-catalog-manifest.mjs
+node tests/test-catalog-validator-strict.mjs
 ```
 
 `tests/test-catalog-manifest.mjs` invokes the generator from a temporary working directory, generates a temporary manifest, and compares it with the committed `catalog/manifest.json`. This catches both stale generated output and accidental generator `process.cwd()` coupling before Crown integration. The same freshness check is now wired into `.github/workflows/ci.yml` as `Check catalog manifest freshness`, which prevents PRs from merging catalog metadata changes without the regenerated artifact.
+
+`tests/test-catalog-validator-strict.mjs` protects the planned-skill policy: default validation must pass while summarizing planned-skill warnings, and `GF_STRICT_PACK_SKILLS=1` must fail with the exact blocking errors Crown should see when a release lane requires fully implemented pack skills.
 
 ## Current shape
 
