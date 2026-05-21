@@ -1,6 +1,6 @@
 # Catalog Readiness Report — 2026-05-21
 
-Branch: `slice/anchor-catalog-readiness-report-20260521`
+Branch: `slice/anchor-catalog-readiness-score-20260521-2300`
 Base review owner: Crown
 Scope: public `gameforge-skills` catalog metadata, manifest generation, and CI gates.
 
@@ -37,3 +37,7 @@ Strict mode intentionally turns those warnings into failures for release/publish
 - `install_order` is preserved exactly as authored instead of alphabetically sorting dependency order.
 - CI now checks validator default behavior, manifest freshness, and strict-mode failure semantics.
 - Recommended Crown decision: merge this as catalog infrastructure, then create follow-up slices for either planned skill implementation or pack promise reduction.
+
+## Scorecard follow-up
+
+See `docs/reports/catalog-readiness-score-20260521.md` for the Crown-facing merge score and decision options.
