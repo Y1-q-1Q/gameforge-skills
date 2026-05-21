@@ -22,7 +22,7 @@ node scripts/validate-catalog-contracts.mjs
 node tests/test-catalog-manifest.mjs
 ```
 
-`tests/test-catalog-manifest.mjs` generates a temporary manifest and compares it with the committed `catalog/manifest.json`, so stale generated output fails locally before Crown integration.
+`tests/test-catalog-manifest.mjs` generates a temporary manifest and compares it with the committed `catalog/manifest.json`, so stale generated output fails locally before Crown integration. The same freshness check is now wired into `.github/workflows/ci.yml` as `Check catalog manifest freshness`, which prevents PRs from merging catalog metadata changes without the regenerated artifact.
 
 ## Current shape
 

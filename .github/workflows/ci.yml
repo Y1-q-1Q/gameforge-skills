@@ -37,6 +37,9 @@ jobs:
       - name: Check catalog contracts
         run: node scripts/validate-catalog-contracts.mjs
 
+      - name: Check catalog manifest freshness
+        run: node tests/test-catalog-manifest.mjs
+
       - name: Check strict pack skill availability
         run: GF_STRICT_PACK_SKILLS=1 node scripts/validate-catalog-contracts.mjs
         continue-on-error: true
