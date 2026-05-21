@@ -8,6 +8,8 @@
 - Pack entries are generated from `packs/*/PACK.md` YAML frontmatter.
 - The committed artifact is `catalog/manifest.json`.
 - The generator is `scripts/generate-catalog-manifest.mjs`.
+- The validator is `scripts/validate-catalog-contracts.mjs`.
+- Both scripts resolve the repository root from their own file location, so CI, Hub ingestion jobs, and local operators may call them from any current working directory without accidentally scanning another workspace's `skills/` tree.
 
 ## Regenerate
 
@@ -22,7 +24,7 @@ node scripts/validate-catalog-contracts.mjs
 node tests/test-catalog-manifest.mjs
 ```
 
-`tests/test-catalog-manifest.mjs` generates a temporary manifest and compares it with the committed `catalog/manifest.json`, so stale generated output fails locally before Crown integration. The same freshness check is now wired into `.github/workflows/ci.yml` as `Check catalog manifest freshness`, which prevents PRs from merging catalog metadata changes without the regenerated artifact.
+`tests/test-catalog-manifest.mjs` invokes the generator from a temporary working directory, generates a temporary manifest, and compares it with the committed `catalog/manifest.json`. This catches both stale generated output and accidental generator `process.cwd()` coupling before Crown integration. The same freshness check is now wired into `.github/workflows/ci.yml` as `Check catalog manifest freshness`, which prevents PRs from merging catalog metadata changes without the regenerated artifact.
 
 ## Current shape
 
