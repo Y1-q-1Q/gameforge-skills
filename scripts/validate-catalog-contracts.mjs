@@ -1,14 +1,29 @@
 #!/usr/bin/env node
-import { readdirSync, readFileSync, statSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync, existsSync, mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { join, dirname } from 'node:path';
+import { join, dirname, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const root = dirname(scriptDir);
 const errors = [];
 const warnings = [];
+
+const args = process.argv.slice(2);
+let reportPath = null;
+for (let i = 0; i < args.length; i += 1) {
+  const arg = args[i];
+  if (arg === '--report') {
+    reportPath = args[i + 1] ?? null;
+    i += 1;
+  } else if (arg.startsWith('--report=')) {
+    reportPath = arg.slice('--report='.length);
+  } else {
+    fail(`unknown argument '${arg}'`);
+  }
+}
+if (reportPath === '') reportPath = null;
 
 function fail(message) { errors.push(message); }
 function warn(message) { warnings.push(message); }
@@ -70,6 +85,31 @@ function inlineReferenceLists(text) {
   }
   return refs;
 }
+function writeReport({ skillCount, packCount, strictPackSkills }) {
+  if (!reportPath) return;
+  const resolved = isAbsolute(reportPath) ? reportPath : join(root, reportPath);
+  mkdirSync(dirname(resolved), { recursive: true });
+  const report = {
+    schema: 'gameforge.skills.catalogContractReport.v1',
+    validator: 'scripts/validate-catalog-contracts.mjs',
+    mode: strictPackSkills ? 'strict-pack-skill-availability' : 'default-soft-roadmap-warnings',
+    ok: errors.length === 0,
+    counts: {
+      skills: skillCount,
+      packs: packCount,
+      warnings: warnings.length,
+      errors: errors.length,
+    },
+    readiness: {
+      status: errors.length === 0 ? 'mergeable' : 'blocked',
+      blocking_errors: errors.length,
+      warning_count: warnings.length,
+    },
+    warnings,
+    errors,
+  };
+  writeFileSync(resolved, `${JSON.stringify(report, null, 2)}\n`);
+}
 
 function assertCatalogManifestFresh() {
   const manifestPath = join(root, 'catalog', 'manifest.json');
@@ -100,6 +140,7 @@ function assertCatalogManifestFresh() {
 
 const skillDirs = listDirs(join(root, 'skills'));
 const skillNames = new Set(skillDirs.map((dir) => dir.split('/').pop()));
+let packDirs = [];
 
 for (const dir of skillDirs) {
   const name = dir.split('/').pop();
@@ -143,7 +184,7 @@ for (const dir of skillDirs) {
   }
 }
 
-const packDirs = listDirs(join(root, 'packs'));
+packDirs = listDirs(join(root, 'packs'));
 for (const dir of packDirs) {
   const name = dir.split('/').pop();
   const packPath = join(dir, 'PACK.md');
@@ -213,6 +254,8 @@ for (const warning of warnings) console.warn(`⚠️  ${warning}`);
 if (warnings.length) {
   console.warn(`⚠️  Catalog contract validation emitted ${warnings.length} warning(s); set GF_STRICT_PACK_SKILLS=1 to make planned pack skills blocking.`);
 }
+const strictPackSkills = process.env.GF_STRICT_PACK_SKILLS === '1';
+writeReport({ skillCount: skillNames.size, packCount: packDirs.length, strictPackSkills });
 if (errors.length) {
   console.error(`\n❌ Catalog contract validation failed with ${errors.length} error(s):`);
   for (const error of errors) console.error(` - ${error}`);

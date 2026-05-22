@@ -21,6 +21,15 @@ The default mode is release-friendly:
 - checks the README skill-count badge and public catalog table against the catalog size;
 - warns, but does not fail, for roadmap pack skills that are not implemented yet.
 
+## Machine-readable report
+
+```bash
+node scripts/validate-catalog-contracts.mjs --report catalog/contract-report.json
+GF_STRICT_PACK_SKILLS=1 node scripts/validate-catalog-contracts.mjs --report catalog/strict-contract-report.json
+```
+
+The optional `--report`/`--report=...` flag writes `gameforge.skills.catalogContractReport.v1` JSON with `ok`, `mode`, `counts`, `readiness`, `warnings`, and `errors`. This gives Crown, CI, and hub importers a stable artifact for merge/readiness decisions without scraping console output. The report is intentionally generated on demand rather than committed by default.
+
 ## Strict pack skill availability
 
 ```bash
