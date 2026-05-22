@@ -107,14 +107,26 @@ const packs = listDirs(join(root, 'packs')).map((dir) => {
   };
 });
 
+const plannedPackSkills = packs.reduce((sum, pack) => sum + pack.planned_skills.length, 0);
+const plannedPackSkillReferences = packs.reduce((sum, pack) => sum + pack.planned_skill_references.total, 0);
+const readinessScore = 100 - Math.min(100, plannedPackSkillReferences * 5);
+
 const manifest = {
   schema: 'gameforge.skills.catalogManifest.v1',
   generated_from: 'scripts/generate-catalog-manifest.mjs',
   counts: {
     skills: skills.length,
     packs: packs.length,
-    planned_pack_skills: packs.reduce((sum, pack) => sum + pack.planned_skills.length, 0),
-    planned_pack_skill_references: packs.reduce((sum, pack) => sum + pack.planned_skill_references.total, 0),
+    planned_pack_skills: plannedPackSkills,
+    planned_pack_skill_references: plannedPackSkillReferences,
+  },
+  readiness: {
+    score: readinessScore,
+    max_score: 100,
+    status: plannedPackSkillReferences === 0 ? 'release-ready' : 'mergeable-with-roadmap-warnings',
+    blocking_errors: 0,
+    warning_count: plannedPackSkillReferences,
+    policy: 'default catalog validation permits planned pack skill references; GF_STRICT_PACK_SKILLS=1 blocks them for release lanes',
   },
   skills,
   packs,

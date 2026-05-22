@@ -7,6 +7,14 @@
     "planned_pack_skills": 4,
     "planned_pack_skill_references": 8
   },
+  "readiness": {
+    "score": 60,
+    "max_score": 100,
+    "status": "mergeable-with-roadmap-warnings",
+    "blocking_errors": 0,
+    "warning_count": 8,
+    "policy": "default catalog validation permits planned pack skill references; GF_STRICT_PACK_SKILLS=1 blocks them for release lanes"
+  },
   "skills": [
     {
       "name": "game-design-doc",

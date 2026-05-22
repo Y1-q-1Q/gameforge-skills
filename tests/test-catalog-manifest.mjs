@@ -85,5 +85,12 @@ for (const pack of manifest.packs) {
 const plannedReferenceTotal = manifest.packs.reduce((sum, pack) => sum + pack.planned_skill_references.total, 0);
 assert(manifest.counts.planned_pack_skill_references === plannedReferenceTotal, 'planned_pack_skill_references count should match per-pack totals');
 assert(manifest.counts.planned_pack_skill_references === 8, 'current roadmap packs should expose the 8 soft validator warnings as machine-readable references');
+assert(manifest.readiness && typeof manifest.readiness === 'object', 'manifest should expose machine-readable readiness');
+assert(manifest.readiness.max_score === 100, 'readiness max_score should be 100');
+assert(manifest.readiness.warning_count === manifest.counts.planned_pack_skill_references, 'readiness warning_count should mirror planned reference debt');
+assert(manifest.readiness.score === 60, '8 planned references should produce current readiness score 60/100');
+assert(manifest.readiness.status === 'mergeable-with-roadmap-warnings', 'current catalog should be mergeable with roadmap warnings');
+assert(manifest.readiness.blocking_errors === 0, 'default catalog manifest should not report blocking errors');
+assert(manifest.readiness.policy.includes('GF_STRICT_PACK_SKILLS=1'), 'readiness policy should point release lanes at strict validation');
 
 console.log(`✅ catalog manifest smoke passed (${manifest.skills.length} skills, ${manifest.packs.length} packs)`);
