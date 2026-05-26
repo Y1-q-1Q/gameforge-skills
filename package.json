@@ -1,0 +1,18 @@
+{
+  "name": "gameforge-skills",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Catalog and contract validation for GameForge agent skills.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "catalog:generate": "node scripts/generate-catalog-manifest.mjs",
+    "validate:catalog": "node scripts/validate-catalog-contracts.mjs",
+    "test:catalog-manifest": "node tests/test-catalog-manifest.mjs",
+    "test:catalog-validator-strict": "node tests/test-catalog-validator-strict.mjs",
+    "test": "npm run validate:catalog && npm run test:catalog-manifest && npm run test:catalog-validator-strict"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

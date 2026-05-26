@@ -61,6 +61,18 @@ skills:
 For CLIs, docs, and marketplace ingestion, use the generated catalog artifact:
 
 ```bash
+npm test
+```
+
+This runs the catalog contract validator, manifest smoke test, and strict/soft planned-pack regression guard. To refresh the checked-in manifest directly, run:
+
+```bash
+npm run catalog:generate
+```
+
+Equivalent direct commands remain available for minimal environments:
+
+```bash
 node scripts/generate-catalog-manifest.mjs
 node tests/test-catalog-manifest.mjs
 ```
