@@ -12,6 +12,7 @@ const warnings = [];
 
 const args = process.argv.slice(2);
 let reportPath = null;
+let strictPackSkills = process.env.GF_STRICT_PACK_SKILLS === '1';
 for (let i = 0; i < args.length; i += 1) {
   const arg = args[i];
   if (arg === '--report') {
@@ -19,6 +20,8 @@ for (let i = 0; i < args.length; i += 1) {
     i += 1;
   } else if (arg.startsWith('--report=')) {
     reportPath = arg.slice('--report='.length);
+  } else if (arg === '--strict-pack-skills') {
+    strictPackSkills = true;
   } else {
     fail(`unknown argument '${arg}'`);
   }
@@ -201,7 +204,6 @@ for (const dir of packDirs) {
     if (!scalar(fm, key)) fail(`${name}: missing pack metadata '${key}'`);
   }
   if (scalar(fm, 'name') !== name) fail(`${name}: frontmatter name '${scalar(fm, 'name')}' does not match directory`);
-  const strictPackSkills = process.env.GF_STRICT_PACK_SKILLS === '1';
   for (const skill of itemsFromBlock(block(fm, 'skills'))) {
     if (!skillNames.has(skill)) {
       const message = `${name}: pack references unavailable/planned skill '${skill}'`;
@@ -254,7 +256,6 @@ for (const warning of warnings) console.warn(`⚠️  ${warning}`);
 if (warnings.length) {
   console.warn(`⚠️  Catalog contract validation emitted ${warnings.length} warning(s); set GF_STRICT_PACK_SKILLS=1 to make planned pack skills blocking.`);
 }
-const strictPackSkills = process.env.GF_STRICT_PACK_SKILLS === '1';
 writeReport({ skillCount: skillNames.size, packCount: packDirs.length, strictPackSkills });
 if (errors.length) {
   console.error(`\n❌ Catalog contract validation failed with ${errors.length} error(s):`);
