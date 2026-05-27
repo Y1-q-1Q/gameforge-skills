@@ -4,13 +4,13 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { allowedSkillCategories, allowedSkillCategorySet } from './catalog-policy.mjs';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const root = dirname(scriptDir);
 const errors = [];
 const warnings = [];
 const warningDetails = [];
-
 const args = process.argv.slice(2);
 let reportPath = null;
 let strictPackSkills = process.env.GF_STRICT_PACK_SKILLS === '1';
@@ -183,6 +183,10 @@ for (const dir of skillDirs) {
 
   for (const key of ['name', 'version', 'description', 'engine', 'category', 'license']) {
     if (!scalar(fm, key)) fail(`${name}: missing required metadata '${key}'`);
+  }
+  const category = scalar(fm, 'category');
+  if (category && !allowedSkillCategorySet.has(category)) {
+    fail(`${name}: category '${category}' is not in allowed skill categories: ${allowedSkillCategories.join(', ')}`);
   }
   const declaredName = scalar(fm, 'name');
   if (declaredName && declaredName !== name) fail(`${name}: frontmatter name '${declaredName}' does not match directory`);

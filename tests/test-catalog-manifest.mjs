@@ -85,6 +85,11 @@ for (const pack of manifest.packs) {
 const plannedReferenceTotal = manifest.packs.reduce((sum, pack) => sum + pack.planned_skill_references.total, 0);
 assert(manifest.counts.planned_pack_skill_references === plannedReferenceTotal, 'planned_pack_skill_references count should match per-pack totals');
 assert(manifest.counts.planned_pack_skill_references === 8, 'current roadmap packs should expose the 8 soft validator warnings as machine-readable references');
+assert(manifest.policy && typeof manifest.policy === 'object', 'manifest should expose machine-readable catalog policy');
+assert(Array.isArray(manifest.policy.allowed_skill_categories), 'manifest should expose allowed skill categories');
+assert(manifest.policy.allowed_skill_categories.includes('architecture'), 'allowed skill categories should include public architecture skills');
+assert(manifest.policy.allowed_skill_categories.includes('ui'), 'allowed skill categories should include public UI skills');
+assert(!manifest.policy.allowed_skill_categories.includes('premium'), 'public skill categories should not include premium-only metadata');
 assert(manifest.readiness && typeof manifest.readiness === 'object', 'manifest should expose machine-readable readiness');
 assert(manifest.readiness.max_score === 100, 'readiness max_score should be 100');
 assert(manifest.readiness.warning_count === manifest.counts.planned_pack_skill_references, 'readiness warning_count should mirror planned reference debt');

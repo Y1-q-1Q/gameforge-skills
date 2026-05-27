@@ -7,6 +7,20 @@
     "planned_pack_skills": 4,
     "planned_pack_skill_references": 8
   },
+  "policy": {
+    "allowed_skill_categories": [
+      "animation",
+      "architecture",
+      "audio",
+      "build",
+      "design",
+      "networking",
+      "rendering",
+      "testing",
+      "tools",
+      "ui"
+    ]
+  },
   "readiness": {
     "score": 60,
     "max_score": 100,

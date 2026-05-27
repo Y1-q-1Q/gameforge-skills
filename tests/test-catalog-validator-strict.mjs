@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, copyFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
@@ -14,6 +14,8 @@ const strictReportPath = join(tempDir, 'strict-report.json');
 const strictCliReportPath = join(tempDir, 'strict-cli-report.json');
 const warningBudgetPassReportPath = join(tempDir, 'warning-budget-pass-report.json');
 const warningBudgetFailReportPath = join(tempDir, 'warning-budget-fail-report.json');
+const categoryFixturePath = join(root, 'skills/unity-ui/SKILL.md');
+const categoryFixtureBackupPath = join(tempDir, 'unity-ui-SKILL.md.bak');
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -121,6 +123,22 @@ assert(
   warningBudgetFailReport.errors.includes('catalog warnings exceed budget: 8 warning(s) > max 7'),
   'failing warning budget report should include the blocking budget error',
 );
+
+
+copyFileSync(categoryFixturePath, categoryFixtureBackupPath);
+try {
+  const originalCategoryFixture = readFileSync(categoryFixturePath, 'utf8');
+  writeFileSync(categoryFixturePath, originalCategoryFixture.replace('category: ui', 'category: monetization'));
+  const categoryGuard = runValidator({}, []);
+  assert(categoryGuard.status !== 0, 'unknown skill category should fail validation');
+  assert(
+    categoryGuard.stderr.includes("unity-ui: category 'monetization' is not in allowed skill categories"),
+    `unknown skill category failure should explain the allowlist breach
+${categoryGuard.stderr}`,
+  );
+} finally {
+  copyFileSync(categoryFixtureBackupPath, categoryFixturePath);
+}
 
 const warningBudgetMissingValue = runValidator({}, ['--max-warnings']);
 assert(warningBudgetMissingValue.status !== 0, 'missing --max-warnings value should fail');
