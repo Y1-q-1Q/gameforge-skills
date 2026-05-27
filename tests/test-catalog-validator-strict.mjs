@@ -46,6 +46,12 @@ assert(softReport.counts.warnings === 8, 'soft report should expose warning coun
 assert(softReport.counts.errors === 0, 'soft report should expose zero blocking errors');
 assert(softReport.readiness.status === 'mergeable', 'soft report should mark default lane mergeable');
 assert(softReport.warnings.some((warning) => warning.includes('unity-savegame')), 'soft report should include warning details');
+assert(Array.isArray(softReport.warning_details), 'soft report should expose machine-readable warning details');
+assert(softReport.warning_details.length === 8, 'soft report should expose one warning detail per soft warning');
+assert(
+  softReport.warning_details.some((warning) => warning.type === 'planned-pack-skill' && warning.pack === 'indie-essentials-pack' && warning.field === 'skills' && warning.skill === 'unity-savegame'),
+  'soft report should expose structured planned-skill warning metadata',
+);
 
 const strict = runValidator({ GF_STRICT_PACK_SKILLS: '1' }, ['--report', strictReportPath]);
 assert(strict.status !== 0, 'strict validation should fail while packs intentionally reference planned skills');
@@ -66,6 +72,8 @@ assert(strictReport.ok === false, 'strict report should expose blocking status')
 assert(strictReport.mode === 'strict-pack-skill-availability', 'strict report should declare strict mode');
 assert(strictReport.counts.errors === 8, 'strict report should expose exact blocking error count');
 assert(strictReport.counts.warnings === 0, 'strict report should not double-count strict failures as warnings');
+assert(Array.isArray(strictReport.warning_details), 'strict report should expose warning_details array');
+assert(strictReport.warning_details.length === 0, 'strict report should not emit warning details for strict failures');
 assert(strictReport.readiness.status === 'blocked', 'strict report should mark release lane blocked');
 assert(strictReport.errors.some((error) => error.includes('unity-gpu')), 'strict report should include error details');
 
@@ -105,6 +113,7 @@ const warningBudgetFailReport = JSON.parse(readFileSync(warningBudgetFailReportP
 assert(warningBudgetFailReport.ok === false, 'failing warning budget report should expose blocking status');
 assert(warningBudgetFailReport.counts.errors === 1, 'failing warning budget report should expose the single budget error');
 assert(warningBudgetFailReport.counts.warnings === 8, 'failing warning budget report should preserve warning count');
+assert(warningBudgetFailReport.warning_details.length === 8, 'failing warning budget report should preserve structured warning details');
 assert(warningBudgetFailReport.readiness.status === 'blocked', 'failing warning budget report should mark lane blocked');
 assert(warningBudgetFailReport.readiness.warning_budget.max_warnings === 7, 'failing warning budget report should record max warnings');
 assert(warningBudgetFailReport.readiness.warning_budget.within_budget === false, 'failing warning budget report should mark budget breach');

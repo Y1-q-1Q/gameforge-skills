@@ -1,0 +1,90 @@
+{
+  "schema": "gameforge.skills.catalogContractReport.v1",
+  "validator": "scripts/validate-catalog-contracts.mjs",
+  "mode": "default-soft-roadmap-warnings",
+  "ok": true,
+  "counts": {
+    "skills": 19,
+    "packs": 5,
+    "warnings": 8,
+    "errors": 0
+  },
+  "readiness": {
+    "status": "mergeable",
+    "blocking_errors": 0,
+    "warning_count": 8,
+    "warning_budget": {
+      "max_warnings": 8,
+      "within_budget": true
+    }
+  },
+  "warnings": [
+    "indie-essentials-pack: pack references unavailable/planned skill 'unity-savegame'",
+    "indie-essentials-pack: pack references unavailable/planned skill 'unity-input'",
+    "indie-essentials-pack: install_order references unavailable/planned skill 'unity-input'",
+    "indie-essentials-pack: install_order references unavailable/planned skill 'unity-savegame'",
+    "mobile-performance-pack: pack references unavailable/planned skill 'unity-memory'",
+    "mobile-performance-pack: pack references unavailable/planned skill 'unity-gpu'",
+    "mobile-performance-pack: install_order references unavailable/planned skill 'unity-memory'",
+    "mobile-performance-pack: install_order references unavailable/planned skill 'unity-gpu'"
+  ],
+  "warning_details": [
+    {
+      "message": "indie-essentials-pack: pack references unavailable/planned skill 'unity-savegame'",
+      "type": "planned-pack-skill",
+      "pack": "indie-essentials-pack",
+      "field": "skills",
+      "skill": "unity-savegame"
+    },
+    {
+      "message": "indie-essentials-pack: pack references unavailable/planned skill 'unity-input'",
+      "type": "planned-pack-skill",
+      "pack": "indie-essentials-pack",
+      "field": "skills",
+      "skill": "unity-input"
+    },
+    {
+      "message": "indie-essentials-pack: install_order references unavailable/planned skill 'unity-input'",
+      "type": "planned-pack-skill",
+      "pack": "indie-essentials-pack",
+      "field": "install_order",
+      "skill": "unity-input"
+    },
+    {
+      "message": "indie-essentials-pack: install_order references unavailable/planned skill 'unity-savegame'",
+      "type": "planned-pack-skill",
+      "pack": "indie-essentials-pack",
+      "field": "install_order",
+      "skill": "unity-savegame"
+    },
+    {
+      "message": "mobile-performance-pack: pack references unavailable/planned skill 'unity-memory'",
+      "type": "planned-pack-skill",
+      "pack": "mobile-performance-pack",
+      "field": "skills",
+      "skill": "unity-memory"
+    },
+    {
+      "message": "mobile-performance-pack: pack references unavailable/planned skill 'unity-gpu'",
+      "type": "planned-pack-skill",
+      "pack": "mobile-performance-pack",
+      "field": "skills",
+      "skill": "unity-gpu"
+    },
+    {
+      "message": "mobile-performance-pack: install_order references unavailable/planned skill 'unity-memory'",
+      "type": "planned-pack-skill",
+      "pack": "mobile-performance-pack",
+      "field": "install_order",
+      "skill": "unity-memory"
+    },
+    {
+      "message": "mobile-performance-pack: install_order references unavailable/planned skill 'unity-gpu'",
+      "type": "planned-pack-skill",
+      "pack": "mobile-performance-pack",
+      "field": "install_order",
+      "skill": "unity-gpu"
+    }
+  ],
+  "errors": []
+}

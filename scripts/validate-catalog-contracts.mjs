@@ -9,6 +9,7 @@ const scriptDir = dirname(fileURLToPath(import.meta.url));
 const root = dirname(scriptDir);
 const errors = [];
 const warnings = [];
+const warningDetails = [];
 
 const args = process.argv.slice(2);
 let reportPath = null;
@@ -39,7 +40,13 @@ for (let i = 0; i < args.length; i += 1) {
 if (reportPath === '') reportPath = null;
 
 function fail(message) { errors.push(message); }
-function warn(message) { warnings.push(message); }
+function warn(message, detail = {}) {
+  warnings.push(message);
+  warningDetails.push({
+    message,
+    ...detail,
+  });
+}
 function listDirs(dir) {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
@@ -123,6 +130,7 @@ function writeReport({ skillCount, packCount, strictPackSkills, maxWarnings }) {
       },
     },
     warnings,
+    warning_details: warningDetails,
     errors,
   };
   writeFileSync(resolved, `${JSON.stringify(report, null, 2)}\n`);
@@ -221,13 +229,13 @@ for (const dir of packDirs) {
   for (const skill of itemsFromBlock(block(fm, 'skills'))) {
     if (!skillNames.has(skill)) {
       const message = `${name}: pack references unavailable/planned skill '${skill}'`;
-      strictPackSkills ? fail(message) : warn(message);
+      strictPackSkills ? fail(message) : warn(message, { type: 'planned-pack-skill', pack: name, field: 'skills', skill });
     }
   }
   for (const skill of itemsFromBlock(block(fm, 'install_order'))) {
     if (!skillNames.has(skill)) {
       const message = `${name}: install_order references unavailable/planned skill '${skill}'`;
-      strictPackSkills ? fail(message) : warn(message);
+      strictPackSkills ? fail(message) : warn(message, { type: 'planned-pack-skill', pack: name, field: 'install_order', skill });
     }
   }
   for (const file of filesFromYamlEntries(block(fm, 'glue'))) {
