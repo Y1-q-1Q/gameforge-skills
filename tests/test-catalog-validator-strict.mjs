@@ -12,6 +12,8 @@ const tempDir = mkdtempSync(join(tmpdir(), 'gf-catalog-validator-'));
 const softReportPath = join(tempDir, 'soft-report.json');
 const strictReportPath = join(tempDir, 'strict-report.json');
 const strictCliReportPath = join(tempDir, 'strict-cli-report.json');
+const warningBudgetPassReportPath = join(tempDir, 'warning-budget-pass-report.json');
+const warningBudgetFailReportPath = join(tempDir, 'warning-budget-fail-report.json');
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -78,5 +80,51 @@ const strictCliReport = JSON.parse(readFileSync(strictCliReportPath, 'utf8'));
 assert(strictCliReport.ok === false, 'strict CLI report should expose blocking status');
 assert(strictCliReport.mode === 'strict-pack-skill-availability', 'strict CLI report should declare strict mode');
 assert(strictCliReport.counts.errors === 8, 'strict CLI report should expose exact blocking error count');
+
+const warningBudgetPass = runValidator({}, ['--max-warnings=8', '--report', warningBudgetPassReportPath]);
+assert(
+  warningBudgetPass.status === 0,
+  `warning budget equal to current planned-skill warnings should pass\n${warningBudgetPass.stdout}\n${warningBudgetPass.stderr}`,
+);
+assert(
+  warningBudgetPass.stdout.includes('Catalog contract validation passed (19 skills, 5 packs, 8 warning(s))'),
+  `warning budget pass should keep normal success output\n${warningBudgetPass.stdout}`,
+);
+const warningBudgetPassReport = JSON.parse(readFileSync(warningBudgetPassReportPath, 'utf8'));
+assert(warningBudgetPassReport.ok === true, 'passing warning budget report should remain mergeable');
+assert(warningBudgetPassReport.readiness.warning_budget.max_warnings === 8, 'passing warning budget report should record max warnings');
+assert(warningBudgetPassReport.readiness.warning_budget.within_budget === true, 'passing warning budget report should mark budget within limit');
+
+const warningBudgetFail = runValidator({}, ['--max-warnings', '7', '--report', warningBudgetFailReportPath]);
+assert(warningBudgetFail.status !== 0, 'warning budget below current planned-skill warnings should fail');
+assert(
+  warningBudgetFail.stderr.includes('catalog warnings exceed budget: 8 warning(s) > max 7'),
+  `warning budget failure should explain the budget breach\n${warningBudgetFail.stderr}`,
+);
+const warningBudgetFailReport = JSON.parse(readFileSync(warningBudgetFailReportPath, 'utf8'));
+assert(warningBudgetFailReport.ok === false, 'failing warning budget report should expose blocking status');
+assert(warningBudgetFailReport.counts.errors === 1, 'failing warning budget report should expose the single budget error');
+assert(warningBudgetFailReport.counts.warnings === 8, 'failing warning budget report should preserve warning count');
+assert(warningBudgetFailReport.readiness.status === 'blocked', 'failing warning budget report should mark lane blocked');
+assert(warningBudgetFailReport.readiness.warning_budget.max_warnings === 7, 'failing warning budget report should record max warnings');
+assert(warningBudgetFailReport.readiness.warning_budget.within_budget === false, 'failing warning budget report should mark budget breach');
+assert(
+  warningBudgetFailReport.errors.includes('catalog warnings exceed budget: 8 warning(s) > max 7'),
+  'failing warning budget report should include the blocking budget error',
+);
+
+const warningBudgetMissingValue = runValidator({}, ['--max-warnings']);
+assert(warningBudgetMissingValue.status !== 0, 'missing --max-warnings value should fail');
+assert(
+  warningBudgetMissingValue.stderr.includes("--max-warnings requires a non-negative integer, got '<missing>'"),
+  `missing --max-warnings value should explain the parse failure\n${warningBudgetMissingValue.stderr}`,
+);
+
+const warningBudgetInvalidValue = runValidator({}, ['--max-warnings=one']);
+assert(warningBudgetInvalidValue.status !== 0, 'non-integer --max-warnings value should fail');
+assert(
+  warningBudgetInvalidValue.stderr.includes("--max-warnings requires a non-negative integer, got 'one'"),
+  `invalid --max-warnings value should explain the parse failure\n${warningBudgetInvalidValue.stderr}`,
+);
 
 console.log('✅ catalog validator strict/soft planned-skill contract passed');

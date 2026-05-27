@@ -13,6 +13,7 @@ const warnings = [];
 const args = process.argv.slice(2);
 let reportPath = null;
 let strictPackSkills = process.env.GF_STRICT_PACK_SKILLS === '1';
+let maxWarnings = null;
 for (let i = 0; i < args.length; i += 1) {
   const arg = args[i];
   if (arg === '--report') {
@@ -22,6 +23,15 @@ for (let i = 0; i < args.length; i += 1) {
     reportPath = arg.slice('--report='.length);
   } else if (arg === '--strict-pack-skills') {
     strictPackSkills = true;
+  } else if (arg === '--max-warnings') {
+    const raw = args[i + 1] ?? '';
+    if (!/^\d+$/.test(raw)) fail(`--max-warnings requires a non-negative integer, got '${raw || '<missing>'}'`);
+    else maxWarnings = Number(raw);
+    i += 1;
+  } else if (arg.startsWith('--max-warnings=')) {
+    const raw = arg.slice('--max-warnings='.length);
+    if (!/^\d+$/.test(raw)) fail(`--max-warnings requires a non-negative integer, got '${raw || '<missing>'}'`);
+    else maxWarnings = Number(raw);
   } else {
     fail(`unknown argument '${arg}'`);
   }
@@ -88,7 +98,7 @@ function inlineReferenceLists(text) {
   }
   return refs;
 }
-function writeReport({ skillCount, packCount, strictPackSkills }) {
+function writeReport({ skillCount, packCount, strictPackSkills, maxWarnings }) {
   if (!reportPath) return;
   const resolved = isAbsolute(reportPath) ? reportPath : join(root, reportPath);
   mkdirSync(dirname(resolved), { recursive: true });
@@ -107,6 +117,10 @@ function writeReport({ skillCount, packCount, strictPackSkills }) {
       status: errors.length === 0 ? 'mergeable' : 'blocked',
       blocking_errors: errors.length,
       warning_count: warnings.length,
+      warning_budget: maxWarnings === null ? null : {
+        max_warnings: maxWarnings,
+        within_budget: warnings.length <= maxWarnings,
+      },
     },
     warnings,
     errors,
@@ -252,11 +266,15 @@ if (existsSync(readmePath)) {
 
 assertCatalogManifestFresh();
 
+if (maxWarnings !== null && warnings.length > maxWarnings) {
+  fail(`catalog warnings exceed budget: ${warnings.length} warning(s) > max ${maxWarnings}`);
+}
+
 for (const warning of warnings) console.warn(`⚠️  ${warning}`);
 if (warnings.length) {
   console.warn(`⚠️  Catalog contract validation emitted ${warnings.length} warning(s); set GF_STRICT_PACK_SKILLS=1 to make planned pack skills blocking.`);
 }
-writeReport({ skillCount: skillNames.size, packCount: packDirs.length, strictPackSkills });
+writeReport({ skillCount: skillNames.size, packCount: packDirs.length, strictPackSkills, maxWarnings });
 if (errors.length) {
   console.error(`\n❌ Catalog contract validation failed with ${errors.length} error(s):`);
   for (const error of errors) console.error(` - ${error}`);

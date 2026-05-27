@@ -34,8 +34,8 @@ jobs:
           done
           if [ $errors -gt 0 ]; then exit 1; fi
 
-      - name: Check catalog contracts
-        run: node scripts/validate-catalog-contracts.mjs
+      - name: Check catalog contracts with warning budget
+        run: node scripts/validate-catalog-contracts.mjs --max-warnings=8
 
       - name: Check catalog manifest freshness
         run: node tests/test-catalog-manifest.mjs
