@@ -18,10 +18,14 @@ let maxWarnings = null;
 for (let i = 0; i < args.length; i += 1) {
   const arg = args[i];
   if (arg === '--report') {
-    reportPath = args[i + 1] ?? null;
+    const raw = args[i + 1] ?? '';
+    if (!raw || raw.startsWith('--')) fail(`--report requires a path, got '${raw || '<missing>'}'`);
+    else reportPath = raw;
     i += 1;
   } else if (arg.startsWith('--report=')) {
-    reportPath = arg.slice('--report='.length);
+    const raw = arg.slice('--report='.length);
+    if (!raw) fail("--report requires a path, got '<missing>'");
+    else reportPath = raw;
   } else if (arg === '--strict-pack-skills') {
     strictPackSkills = true;
   } else if (arg === '--max-warnings') {

@@ -176,6 +176,31 @@ try {
   copyFileSync(duplicatePackFixtureBackupPath, duplicatePackFixturePath);
 }
 
+
+const missingReportValue = runValidator({}, ['--report']);
+assert(missingReportValue.status !== 0, 'missing --report value should fail');
+assert(
+  missingReportValue.stderr.includes("--report requires a path, got '<missing>'"),
+  `missing --report value should explain the parse failure
+${missingReportValue.stderr}`,
+);
+
+const flagLikeReportValue = runValidator({}, ['--report', '--strict-pack-skills']);
+assert(flagLikeReportValue.status !== 0, 'flag-like --report value should fail instead of swallowing the next option');
+assert(
+  flagLikeReportValue.stderr.includes("--report requires a path, got '--strict-pack-skills'"),
+  `flag-like --report value should explain the parse failure
+${flagLikeReportValue.stderr}`,
+);
+
+const emptyInlineReportValue = runValidator({}, ['--report=']);
+assert(emptyInlineReportValue.status !== 0, 'empty inline --report value should fail');
+assert(
+  emptyInlineReportValue.stderr.includes("--report requires a path, got '<missing>'"),
+  `empty inline --report value should explain the parse failure
+${emptyInlineReportValue.stderr}`,
+);
+
 const warningBudgetMissingValue = runValidator({}, ['--max-warnings']);
 assert(warningBudgetMissingValue.status !== 0, 'missing --max-warnings value should fail');
 assert(
