@@ -16,6 +16,8 @@ const warningBudgetPassReportPath = join(tempDir, 'warning-budget-pass-report.js
 const warningBudgetFailReportPath = join(tempDir, 'warning-budget-fail-report.json');
 const categoryFixturePath = join(root, 'skills/unity-ui/SKILL.md');
 const categoryFixtureBackupPath = join(tempDir, 'unity-ui-SKILL.md.bak');
+const duplicatePackFixturePath = join(root, 'packs/unity-performance-starter/PACK.md');
+const duplicatePackFixtureBackupPath = join(tempDir, 'unity-performance-starter-PACK.md.bak');
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -138,6 +140,40 @@ ${categoryGuard.stderr}`,
   );
 } finally {
   copyFileSync(categoryFixtureBackupPath, categoryFixturePath);
+}
+
+copyFileSync(duplicatePackFixturePath, duplicatePackFixtureBackupPath);
+try {
+  const originalDuplicatePackFixture = readFileSync(duplicatePackFixturePath, 'utf8');
+  writeFileSync(
+    duplicatePackFixturePath,
+    originalDuplicatePackFixture.replace('skills:\n  - unity-performance', 'skills:\n  - unity-performance\n  - unity-performance'),
+  );
+  const duplicatePackGuard = runValidator({}, []);
+  assert(duplicatePackGuard.status !== 0, 'duplicate pack skill entries should fail validation');
+  assert(
+    duplicatePackGuard.stderr.includes("unity-performance-starter: skills lists 'unity-performance' more than once"),
+    `duplicate pack skill failure should explain the duplicate entry\n${duplicatePackGuard.stderr}`,
+  );
+} finally {
+  copyFileSync(duplicatePackFixtureBackupPath, duplicatePackFixturePath);
+}
+
+copyFileSync(duplicatePackFixturePath, duplicatePackFixtureBackupPath);
+try {
+  const originalDuplicatePackFixture = readFileSync(duplicatePackFixturePath, 'utf8');
+  writeFileSync(
+    duplicatePackFixturePath,
+    originalDuplicatePackFixture.replace('install_order:\n  - unity-performance', 'install_order:\n  - unity-performance\n  - unity-performance'),
+  );
+  const duplicateInstallOrderGuard = runValidator({}, []);
+  assert(duplicateInstallOrderGuard.status !== 0, 'duplicate pack install_order entries should fail validation');
+  assert(
+    duplicateInstallOrderGuard.stderr.includes("unity-performance-starter: install_order lists 'unity-performance' more than once"),
+    `duplicate pack install_order failure should explain the duplicate entry\n${duplicateInstallOrderGuard.stderr}`,
+  );
+} finally {
+  copyFileSync(duplicatePackFixtureBackupPath, duplicatePackFixturePath);
 }
 
 const warningBudgetMissingValue = runValidator({}, ['--max-warnings']);

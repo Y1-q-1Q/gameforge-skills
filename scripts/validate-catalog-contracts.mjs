@@ -105,6 +105,13 @@ function inlineReferenceLists(text) {
   }
   return refs;
 }
+function assertNoDuplicates(values, label) {
+  const seen = new Set();
+  for (const value of values) {
+    if (seen.has(value)) fail(`${label} lists '${value}' more than once`);
+    seen.add(value);
+  }
+}
 function writeReport({ skillCount, packCount, strictPackSkills, maxWarnings }) {
   if (!reportPath) return;
   const resolved = isAbsolute(reportPath) ? reportPath : join(root, reportPath);
@@ -230,13 +237,17 @@ for (const dir of packDirs) {
     if (!scalar(fm, key)) fail(`${name}: missing pack metadata '${key}'`);
   }
   if (scalar(fm, 'name') !== name) fail(`${name}: frontmatter name '${scalar(fm, 'name')}' does not match directory`);
-  for (const skill of itemsFromBlock(block(fm, 'skills'))) {
+  const declaredSkills = itemsFromBlock(block(fm, 'skills'));
+  const installOrder = itemsFromBlock(block(fm, 'install_order'));
+  assertNoDuplicates(declaredSkills, `${name}: skills`);
+  assertNoDuplicates(installOrder, `${name}: install_order`);
+  for (const skill of declaredSkills) {
     if (!skillNames.has(skill)) {
       const message = `${name}: pack references unavailable/planned skill '${skill}'`;
       strictPackSkills ? fail(message) : warn(message, { type: 'planned-pack-skill', pack: name, field: 'skills', skill });
     }
   }
-  for (const skill of itemsFromBlock(block(fm, 'install_order'))) {
+  for (const skill of installOrder) {
     if (!skillNames.has(skill)) {
       const message = `${name}: install_order references unavailable/planned skill '${skill}'`;
       strictPackSkills ? fail(message) : warn(message, { type: 'planned-pack-skill', pack: name, field: 'install_order', skill });
