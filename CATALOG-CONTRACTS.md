@@ -39,6 +39,15 @@ GF_STRICT_PACK_SKILLS=1 node scripts/validate-catalog-contracts.mjs
 
 Strict mode turns unavailable/planned pack skills into failures. Use it before publishing a pack as fully installable.
 
+## Roadmap debt report
+
+```bash
+node scripts/report-catalog-roadmap-debt.mjs
+node scripts/report-catalog-roadmap-debt.mjs --out docs/reports/catalog-roadmap-debt.md
+```
+
+The roadmap debt reporter converts `catalog/manifest.json` planned pack-skill references into an operator Markdown table. Use it when Crown, Hub, or docs lanes need a point-in-time view of which packs still depend on future skills before strict release.
+
 ## Current known warnings
 
 As of this guard, two existing packs intentionally reference planned skills:

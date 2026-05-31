@@ -11,7 +11,8 @@
     "validate:catalog-warning-budget": "node scripts/validate-catalog-contracts.mjs --max-warnings=8",
     "test:catalog-manifest": "node tests/test-catalog-manifest.mjs",
     "test:catalog-validator-strict": "node tests/test-catalog-validator-strict.mjs",
-    "test": "npm run validate:catalog-warning-budget && npm run test:catalog-manifest && npm run test:catalog-validator-strict"
+    "test:catalog-roadmap-debt": "node tests/test-catalog-roadmap-debt-report.mjs",
+    "test": "npm run validate:catalog-warning-budget && npm run test:catalog-manifest && npm run test:catalog-validator-strict && npm run test:catalog-roadmap-debt"
   },
   "engines": {
     "node": ">=20"
