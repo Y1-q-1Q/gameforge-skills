@@ -142,6 +142,20 @@ ${categoryGuard.stderr}`,
   copyFileSync(categoryFixtureBackupPath, categoryFixturePath);
 }
 
+copyFileSync(categoryFixturePath, categoryFixtureBackupPath);
+try {
+  const originalCategoryFixture = readFileSync(categoryFixturePath, 'utf8');
+  writeFileSync(categoryFixturePath, originalCategoryFixture.replace('license: Apache-2.0', 'license: GPL-3.0-only'));
+  const licenseGuard = runValidator({}, []);
+  assert(licenseGuard.status !== 0, 'unknown skill license should fail validation');
+  assert(
+    licenseGuard.stderr.includes("unity-ui: license 'GPL-3.0-only' is not in allowed skill licenses: Apache-2.0"),
+    `unknown license failure should explain the allowlist breach\n${licenseGuard.stderr}`,
+  );
+} finally {
+  copyFileSync(categoryFixtureBackupPath, categoryFixturePath);
+}
+
 copyFileSync(duplicatePackFixturePath, duplicatePackFixtureBackupPath);
 try {
   const originalDuplicatePackFixture = readFileSync(duplicatePackFixturePath, 'utf8');

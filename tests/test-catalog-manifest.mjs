@@ -87,6 +87,9 @@ assert(manifest.counts.planned_pack_skill_references === plannedReferenceTotal, 
 assert(manifest.counts.planned_pack_skill_references === 8, 'current roadmap packs should expose the 8 soft validator warnings as machine-readable references');
 assert(manifest.policy && typeof manifest.policy === 'object', 'manifest should expose machine-readable catalog policy');
 assert(Array.isArray(manifest.policy.allowed_skill_categories), 'manifest should expose allowed skill categories');
+assert(Array.isArray(manifest.policy.allowed_skill_licenses), 'manifest should expose allowed skill licenses');
+assert(manifest.policy.allowed_skill_licenses.includes('Apache-2.0'), 'allowed skill licenses should include Apache-2.0 public catalog metadata');
+assert(!manifest.policy.allowed_skill_licenses.includes('GPL-3.0-only'), 'public catalog license policy should reject incompatible copyleft metadata');
 assert(manifest.policy.allowed_skill_categories.includes('architecture'), 'allowed skill categories should include public architecture skills');
 assert(manifest.policy.allowed_skill_categories.includes('ui'), 'allowed skill categories should include public UI skills');
 assert(!manifest.policy.allowed_skill_categories.includes('premium'), 'public skill categories should not include premium-only metadata');

@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { allowedSkillCategories, allowedSkillCategorySet } from './catalog-policy.mjs';
+import { allowedSkillCategories, allowedSkillCategorySet, allowedSkillLicenses, allowedSkillLicenseSet } from './catalog-policy.mjs';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const root = dirname(scriptDir);
@@ -201,6 +201,10 @@ for (const dir of skillDirs) {
   }
   const declaredName = scalar(fm, 'name');
   if (declaredName && declaredName !== name) fail(`${name}: frontmatter name '${declaredName}' does not match directory`);
+  const license = scalar(fm, 'license');
+  if (license && !allowedSkillLicenseSet.has(license)) {
+    fail(`${name}: license '${license}' is not in allowed skill licenses: ${allowedSkillLicenses.join(', ')}`);
+  }
   if (!/^\d+\.\d+\.\d+/.test(scalar(fm, 'version') ?? '')) fail(`${name}: version is not semver-like`);
 
   const referenceEntries = filesFromYamlEntries(block(fm, 'references'));

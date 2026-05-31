@@ -19,6 +19,9 @@
       "testing",
       "tools",
       "ui"
+    ],
+    "allowed_skill_licenses": [
+      "Apache-2.0"
     ]
   },
   "readiness": {

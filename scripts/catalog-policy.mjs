@@ -12,3 +12,9 @@ export const allowedSkillCategories = Object.freeze([
 ]);
 
 export const allowedSkillCategorySet = new Set(allowedSkillCategories);
+
+export const allowedSkillLicenses = Object.freeze([
+  'Apache-2.0',
+]);
+
+export const allowedSkillLicenseSet = new Set(allowedSkillLicenses);
