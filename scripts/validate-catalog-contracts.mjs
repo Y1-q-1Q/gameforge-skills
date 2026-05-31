@@ -246,6 +246,12 @@ for (const dir of packDirs) {
   assertNoDuplicates(declaredSkills, `${name}: skills`);
   assertNoDuplicates(installOrder, `${name}: install_order`);
   for (const skill of declaredSkills) {
+    if (!installOrder.includes(skill)) fail(`${name}: install_order is missing declared skill '${skill}'`);
+  }
+  for (const skill of installOrder) {
+    if (!declaredSkills.includes(skill)) fail(`${name}: install_order includes undeclared skill '${skill}'`);
+  }
+  for (const skill of declaredSkills) {
     if (!skillNames.has(skill)) {
       const message = `${name}: pack references unavailable/planned skill '${skill}'`;
       strictPackSkills ? fail(message) : warn(message, { type: 'planned-pack-skill', pack: name, field: 'skills', skill });

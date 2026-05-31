@@ -177,6 +177,41 @@ try {
 }
 
 
+copyFileSync(duplicatePackFixturePath, duplicatePackFixtureBackupPath);
+try {
+  const originalDuplicatePackFixture = readFileSync(duplicatePackFixturePath, 'utf8');
+  writeFileSync(
+    duplicatePackFixturePath,
+    originalDuplicatePackFixture.replace('install_order:\n  - unity-performance', 'install_order:\n  - unity-performance\n  - unity-ui'),
+  );
+  const undeclaredInstallOrderGuard = runValidator({}, []);
+  assert(undeclaredInstallOrderGuard.status !== 0, 'pack install_order entries outside skills should fail validation');
+  assert(
+    undeclaredInstallOrderGuard.stderr.includes("unity-performance-starter: install_order includes undeclared skill 'unity-ui'"),
+    `undeclared install_order failure should explain the mismatched entry\n${undeclaredInstallOrderGuard.stderr}`,
+  );
+} finally {
+  copyFileSync(duplicatePackFixtureBackupPath, duplicatePackFixturePath);
+}
+
+copyFileSync(duplicatePackFixturePath, duplicatePackFixtureBackupPath);
+try {
+  const originalDuplicatePackFixture = readFileSync(duplicatePackFixturePath, 'utf8');
+  writeFileSync(
+    duplicatePackFixturePath,
+    originalDuplicatePackFixture.replace('install_order:\n  - unity-performance', 'install_order: []'),
+  );
+  const missingInstallOrderGuard = runValidator({}, []);
+  assert(missingInstallOrderGuard.status !== 0, 'pack skills missing from install_order should fail validation');
+  assert(
+    missingInstallOrderGuard.stderr.includes("unity-performance-starter: install_order is missing declared skill 'unity-performance'"),
+    `missing install_order failure should explain the mismatched entry\n${missingInstallOrderGuard.stderr}`,
+  );
+} finally {
+  copyFileSync(duplicatePackFixtureBackupPath, duplicatePackFixturePath);
+}
+
+
 const missingReportValue = runValidator({}, ['--report']);
 assert(missingReportValue.status !== 0, 'missing --report value should fail');
 assert(
