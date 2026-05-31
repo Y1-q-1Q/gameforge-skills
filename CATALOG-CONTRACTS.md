@@ -16,6 +16,7 @@ The default mode is release-friendly:
 - verifies declared skill references and context-block references exist;
 - verifies `combines_with`, `depends_on`, and `conflicts_with` point at existing skills;
 - validates every `packs/*/PACK.md` and its glue files;
+- verifies each pack's `install_order` is a one-to-one ordering of its declared `skills` entries, so installer/importer lanes cannot silently drop a skill or add an undeclared dependency;
 - generates `catalog/manifest.json` from authored metadata while preserving each pack's dependency-sensitive `install_order` exactly as written;
 - checks the committed manifest is fresh against `scripts/generate-catalog-manifest.mjs` output;
 - checks the README skill-count badge and public catalog table against the catalog size;
