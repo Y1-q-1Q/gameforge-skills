@@ -30,7 +30,7 @@ node scripts/validate-catalog-contracts.mjs --report catalog/contract-report.jso
 GF_STRICT_PACK_SKILLS=1 node scripts/validate-catalog-contracts.mjs --report catalog/strict-contract-report.json
 ```
 
-The optional `--report`/`--report=...` flag writes `gameforge.skills.catalogContractReport.v1` JSON with `ok`, `mode`, `counts`, `readiness`, `warnings`, and `errors`. This gives Crown, CI, and hub importers a stable artifact for merge/readiness decisions without scraping console output. The report is intentionally generated on demand rather than committed by default.
+The optional `--report`/`--report=...` flag writes `gameforge.skills.catalogContractReport.v1` JSON with `ok`, `mode`, `counts`, `readiness`, `policy`, `warnings`, `warning_details`, and `errors`. The `policy` snapshot includes the validator allowlists for public skill categories and licenses, so Crown, CI, hub importers, and external catalog mirrors can explain why a catalog row passed or failed without importing local validator code. The report is intentionally generated on demand rather than committed by default.
 
 ## Strict pack skill availability
 

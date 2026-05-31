@@ -52,6 +52,10 @@ assert(softReport.readiness.status === 'mergeable', 'soft report should mark def
 assert(softReport.warnings.some((warning) => warning.includes('unity-savegame')), 'soft report should include warning details');
 assert(Array.isArray(softReport.warning_details), 'soft report should expose machine-readable warning details');
 assert(softReport.warning_details.length === 8, 'soft report should expose one warning detail per soft warning');
+assert(Array.isArray(softReport.policy.allowed_skill_categories), 'soft report should expose allowed skill categories policy');
+assert(softReport.policy.allowed_skill_categories.includes('networking'), 'soft report should include networking in category policy snapshot');
+assert(Array.isArray(softReport.policy.allowed_skill_licenses), 'soft report should expose allowed skill licenses policy');
+assert(softReport.policy.allowed_skill_licenses.includes('Apache-2.0'), 'soft report should include Apache-2.0 in license policy snapshot');
 assert(
   softReport.warning_details.some((warning) => warning.type === 'planned-pack-skill' && warning.pack === 'indie-essentials-pack' && warning.field === 'skills' && warning.skill === 'unity-savegame'),
   'soft report should expose structured planned-skill warning metadata',
@@ -80,6 +84,7 @@ assert(Array.isArray(strictReport.warning_details), 'strict report should expose
 assert(strictReport.warning_details.length === 0, 'strict report should not emit warning details for strict failures');
 assert(strictReport.readiness.status === 'blocked', 'strict report should mark release lane blocked');
 assert(strictReport.errors.some((error) => error.includes('unity-gpu')), 'strict report should include error details');
+assert(strictReport.policy.allowed_skill_licenses.length === 1, 'strict report should expose the same public license policy snapshot');
 
 const strictCli = runValidator({}, ['--strict-pack-skills', '--report', strictCliReportPath]);
 assert(strictCli.status !== 0, 'strict CLI flag should fail while packs intentionally reference planned skills');

@@ -140,6 +140,10 @@ function writeReport({ skillCount, packCount, strictPackSkills, maxWarnings }) {
         within_budget: warnings.length <= maxWarnings,
       },
     },
+    policy: {
+      allowed_skill_categories: allowedSkillCategories,
+      allowed_skill_licenses: allowedSkillLicenses,
+    },
     warnings,
     warning_details: warningDetails,
     errors,
