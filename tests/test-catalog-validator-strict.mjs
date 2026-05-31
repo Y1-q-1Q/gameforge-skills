@@ -145,6 +145,20 @@ ${categoryGuard.stderr}`,
 copyFileSync(duplicatePackFixturePath, duplicatePackFixtureBackupPath);
 try {
   const originalDuplicatePackFixture = readFileSync(duplicatePackFixturePath, 'utf8');
+  writeFileSync(duplicatePackFixturePath, originalDuplicatePackFixture.replace('version: 0.1.0', 'version: canary'));
+  const packVersionGuard = runValidator({}, []);
+  assert(packVersionGuard.status !== 0, 'non-semver-like pack version should fail validation');
+  assert(
+    packVersionGuard.stderr.includes('unity-performance-starter: pack version is not semver-like'),
+    `pack version failure should explain the semver-like contract\n${packVersionGuard.stderr}`,
+  );
+} finally {
+  copyFileSync(duplicatePackFixtureBackupPath, duplicatePackFixturePath);
+}
+
+copyFileSync(duplicatePackFixturePath, duplicatePackFixtureBackupPath);
+try {
+  const originalDuplicatePackFixture = readFileSync(duplicatePackFixturePath, 'utf8');
   writeFileSync(
     duplicatePackFixturePath,
     originalDuplicatePackFixture.replace('skills:\n  - unity-performance', 'skills:\n  - unity-performance\n  - unity-performance'),

@@ -12,7 +12,7 @@ The default mode is release-friendly:
 
 - validates every `skills/*/SKILL.md` has YAML frontmatter and required metadata;
 - verifies skill directory names match `name`;
-- verifies versions are semver-like;
+- verifies versions are semver-like for both skills and packs;
 - verifies declared skill references and context-block references exist;
 - verifies `combines_with`, `depends_on`, and `conflicts_with` point at existing skills;
 - validates every `packs/*/PACK.md` and its glue files;

@@ -241,6 +241,7 @@ for (const dir of packDirs) {
     if (!scalar(fm, key)) fail(`${name}: missing pack metadata '${key}'`);
   }
   if (scalar(fm, 'name') !== name) fail(`${name}: frontmatter name '${scalar(fm, 'name')}' does not match directory`);
+  if (!/^\d+\.\d+\.\d+/.test(scalar(fm, 'version') ?? '')) fail(`${name}: pack version is not semver-like`);
   const declaredSkills = itemsFromBlock(block(fm, 'skills'));
   const installOrder = itemsFromBlock(block(fm, 'install_order'));
   assertNoDuplicates(declaredSkills, `${name}: skills`);
