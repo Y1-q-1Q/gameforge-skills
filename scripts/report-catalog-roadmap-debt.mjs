@@ -9,12 +9,14 @@ const args = process.argv.slice(2);
 let outPath = null;
 let manifestPath = join(root, 'catalog/manifest.json');
 let format = 'markdown';
+let failOnDebt = false;
 
 function usage() {
   return [
-    'Usage: node scripts/report-catalog-roadmap-debt.mjs [--manifest path] [--out path] [--format markdown|json]',
+    'Usage: node scripts/report-catalog-roadmap-debt.mjs [--manifest path] [--out path] [--format markdown|json] [--fail-on-debt]',
     '',
     'Builds a Markdown or JSON operator report from catalog/manifest.json planned pack-skill references.',
+    '--fail-on-debt exits non-zero after writing the report when planned pack-skill references remain.',
   ].join('\n');
 }
 
@@ -52,6 +54,8 @@ for (let i = 0; i < args.length; i += 1) {
     format = raw;
   } else if (arg === '--json') {
     format = 'json';
+  } else if (arg === '--fail-on-debt') {
+    failOnDebt = true;
   } else if (arg === '--manifest') {
     const raw = args[i + 1] ?? '';
     if (!raw || raw.startsWith('--')) die(`--manifest requires a path, got '${raw || '<missing>'}'`);
@@ -123,7 +127,12 @@ function buildJsonReport() {
     release_gate: {
       default_validation: 'permits planned pack skills as roadmap warnings',
       strict_command: 'GF_STRICT_PACK_SKILLS=1 node scripts/validate-catalog-contracts.mjs',
+      roadmap_debt_command: 'node scripts/report-catalog-roadmap-debt.mjs --fail-on-debt',
       warning_budget_policy: 'lower only after removing planned references',
+      fail_on_debt: {
+        enabled: failOnDebt,
+        would_fail: totalDebt > 0,
+      },
     },
   };
 }
@@ -160,6 +169,7 @@ lines.push('## Release gate');
 lines.push('');
 lines.push('- Default catalog validation permits planned pack skills as roadmap warnings.');
 lines.push('- Release lanes that require fully installable packs must run `GF_STRICT_PACK_SKILLS=1 node scripts/validate-catalog-contracts.mjs`.');
+lines.push('- Operator/CI lanes that only need the roadmap-debt gate can run `node scripts/report-catalog-roadmap-debt.mjs --fail-on-debt`.');
 lines.push('- The CI warning budget currently protects the known soft-debt ceiling; lower it only after removing planned references.');
 lines.push('');
 
@@ -175,4 +185,9 @@ if (outPath) {
   console.log(`wrote ${outPath}`);
 } else {
   process.stdout.write(report);
+}
+
+if (failOnDebt && totalDebt > 0) {
+  console.error(`❌ catalog roadmap debt remains: ${totalDebt} planned pack-skill reference(s)`);
+  process.exit(1);
 }
