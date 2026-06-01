@@ -12,7 +12,8 @@
     "test:catalog-manifest": "node tests/test-catalog-manifest.mjs",
     "test:catalog-validator-strict": "node tests/test-catalog-validator-strict.mjs",
     "test:catalog-roadmap-debt": "node tests/test-catalog-roadmap-debt-report.mjs",
-    "test": "npm run validate:catalog-warning-budget && npm run test:catalog-manifest && npm run test:catalog-validator-strict && npm run test:catalog-roadmap-debt"
+    "test:catalog-policy": "node tests/test-catalog-policy.mjs",
+    "test": "npm run validate:catalog-warning-budget && npm run test:catalog-manifest && npm run test:catalog-validator-strict && npm run test:catalog-roadmap-debt && npm run test:catalog-policy"
   },
   "engines": {
     "node": ">=20"
