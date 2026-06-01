@@ -8,12 +8,13 @@ const root = dirname(scriptDir);
 const args = process.argv.slice(2);
 let outPath = null;
 let manifestPath = join(root, 'catalog/manifest.json');
+let format = 'markdown';
 
 function usage() {
   return [
-    'Usage: node scripts/report-catalog-roadmap-debt.mjs [--manifest path] [--out path]',
+    'Usage: node scripts/report-catalog-roadmap-debt.mjs [--manifest path] [--out path] [--format markdown|json]',
     '',
-    'Builds a Markdown operator report from catalog/manifest.json planned pack-skill references.',
+    'Builds a Markdown or JSON operator report from catalog/manifest.json planned pack-skill references.',
   ].join('\n');
 }
 
@@ -38,6 +39,19 @@ for (let i = 0; i < args.length; i += 1) {
     const raw = arg.slice('--out='.length);
     if (!raw) die("--out requires a path, got '<missing>'");
     outPath = resolveRepoPath(raw);
+  } else if (arg === '--format') {
+    const raw = args[i + 1] ?? '';
+    if (!raw || raw.startsWith('--')) die(`--format requires markdown or json, got '${raw || '<missing>'}'`);
+    if (!['markdown', 'json'].includes(raw)) die(`--format requires markdown or json, got '${raw}'`);
+    format = raw;
+    i += 1;
+  } else if (arg.startsWith('--format=')) {
+    const raw = arg.slice('--format='.length);
+    if (!raw) die("--format requires markdown or json, got '<missing>'");
+    if (!['markdown', 'json'].includes(raw)) die(`--format requires markdown or json, got '${raw}'`);
+    format = raw;
+  } else if (arg === '--json') {
+    format = 'json';
   } else if (arg === '--manifest') {
     const raw = args[i + 1] ?? '';
     if (!raw || raw.startsWith('--')) die(`--manifest requires a path, got '${raw || '<missing>'}'`);
@@ -71,6 +85,50 @@ const uniquePlannedSkills = [...new Set(debtPacks.flatMap((pack) => [
   ...(pack.planned_skill_references?.install_order ?? []),
 ]))].sort();
 
+function packDebtRows() {
+  return packs.map((pack) => {
+    const refs = pack.planned_skill_references ?? { skills: [], install_order: [], total: 0 };
+    return {
+      pack: pack.name,
+      planned_references: refs.total,
+      planned_via_skills: refs.skills,
+      planned_via_install_order: refs.install_order,
+      next_action: refs.total > 0
+        ? 'Implement listed skills or remove them from this pack before strict release.'
+        : 'No planned-skill blocker; keep validator green.',
+    };
+  });
+}
+
+function buildJsonReport() {
+  return {
+    schema: 'gameforge.skills.catalogRoadmapDebtReport.v1',
+    generated_from: 'scripts/report-catalog-roadmap-debt.mjs',
+    manifest: manifestPath,
+    summary: {
+      readiness: {
+        score: manifest.readiness?.score ?? null,
+        max_score: manifest.readiness?.max_score ?? 100,
+        status: manifest.readiness?.status ?? 'unknown',
+      },
+      catalog: {
+        skills: manifest.counts?.skills ?? manifest.skills.length,
+        packs: manifest.counts?.packs ?? manifest.packs.length,
+      },
+      planned_pack_skill_references: totalDebt,
+      packs_with_roadmap_debt: debtPacks.length,
+      unique_planned_skills: uniquePlannedSkills,
+    },
+    pack_debt: packDebtRows(),
+    release_gate: {
+      default_validation: 'permits planned pack skills as roadmap warnings',
+      strict_command: 'GF_STRICT_PACK_SKILLS=1 node scripts/validate-catalog-contracts.mjs',
+      warning_budget_policy: 'lower only after removing planned references',
+    },
+  };
+}
+
+function buildMarkdownReport() {
 const lines = [];
 lines.push('# GameForge Skills Catalog Roadmap Debt');
 lines.push('');
@@ -105,7 +163,12 @@ lines.push('- Release lanes that require fully installable packs must run `GF_ST
 lines.push('- The CI warning budget currently protects the known soft-debt ceiling; lower it only after removing planned references.');
 lines.push('');
 
-const report = `${lines.join('\n')}\n`;
+return `${lines.join('\n')}\n`;
+}
+
+const report = format === 'json'
+  ? `${JSON.stringify(buildJsonReport(), null, 2)}\n`
+  : buildMarkdownReport();
 if (outPath) {
   mkdirSync(dirname(outPath), { recursive: true });
   writeFileSync(outPath, report);

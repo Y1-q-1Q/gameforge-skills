@@ -29,6 +29,17 @@ node tests/test-catalog-validator-strict.mjs
 
 `tests/test-catalog-validator-strict.mjs` protects the planned-skill policy: default validation must pass while summarizing planned-skill warnings, and `GF_STRICT_PACK_SKILLS=1` must fail with the exact blocking errors Crown should see when a release lane requires fully implemented pack skills. It also guards authored pack install order parity: every `install_order` entry must be declared in `skills`, and every declared skill must appear exactly once in `install_order`.
 
+## Roadmap debt operator report
+
+Catalog operators can generate a point-in-time roadmap debt report from the manifest without re-running validation:
+
+```bash
+node scripts/report-catalog-roadmap-debt.mjs
+node scripts/report-catalog-roadmap-debt.mjs --format=json
+```
+
+Markdown remains the default human handoff format. JSON output uses `gameforge.skills.catalogRoadmapDebtReport.v1` and exposes the same summary, pack debt rows, unique planned-skill list, and strict release-gate command for Crown/Hub automation. Use `--out path` with either format when a scheduler needs to archive an artifact.
+
 ## Current shape
 
 The v1 schema currently exposes:

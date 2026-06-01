@@ -11,6 +11,7 @@ const reporter = join(root, 'scripts/report-catalog-roadmap-debt.mjs');
 const tempDir = mkdtempSync(join(tmpdir(), 'gf-catalog-roadmap-debt-'));
 const reportPath = join(tempDir, 'roadmap-debt.md');
 const badManifestPath = join(tempDir, 'bad-manifest.json');
+const jsonReportPath = join(tempDir, 'roadmap-debt.json');
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -39,9 +40,30 @@ assert(fileReport.stdout.includes(`wrote ${reportPath}`), 'file report should an
 const fileBody = readFileSync(reportPath, 'utf8');
 assert(fileBody === stdoutReport.stdout, 'file report body should match stdout report body');
 
+const jsonStdout = runReporter(['--json']);
+assert(jsonStdout.status === 0, `json stdout report should pass\n${jsonStdout.stdout}\n${jsonStdout.stderr}`);
+const jsonBody = JSON.parse(jsonStdout.stdout);
+assert(jsonBody.schema === 'gameforge.skills.catalogRoadmapDebtReport.v1', 'json report should expose a stable schema');
+assert(jsonBody.summary.planned_pack_skill_references === 8, 'json report should expose total planned references');
+assert(jsonBody.summary.packs_with_roadmap_debt === 2, 'json report should expose debt pack count');
+assert(jsonBody.summary.unique_planned_skills.join(', ') === 'unity-gpu, unity-input, unity-memory, unity-savegame', 'json report should expose sorted unique planned skills');
+assert(jsonBody.pack_debt[0].pack === 'indie-essentials-pack', 'json report should sort pack debt rows deterministically');
+assert(jsonBody.pack_debt[0].planned_via_skills.join(', ') === 'unity-input, unity-savegame', 'json report should preserve skills debt list');
+assert(jsonBody.pack_debt[1].planned_via_install_order.join(', ') === 'unity-memory, unity-gpu', 'json report should preserve authored install order debt');
+assert(jsonBody.release_gate.strict_command === 'GF_STRICT_PACK_SKILLS=1 node scripts/validate-catalog-contracts.mjs', 'json report should expose strict release gate command');
+
+const jsonFile = runReporter(['--format=json', '--out', jsonReportPath]);
+assert(jsonFile.status === 0, `json file report should pass\n${jsonFile.stdout}\n${jsonFile.stderr}`);
+assert(jsonFile.stdout.includes(`wrote ${jsonReportPath}`), 'json file report should announce output path');
+assert(readFileSync(jsonReportPath, 'utf8') === jsonStdout.stdout, 'json file report body should match stdout json report');
+
 const missingOut = runReporter(['--out']);
 assert(missingOut.status !== 0, 'missing --out value should fail');
 assert(missingOut.stderr.includes("--out requires a path, got '<missing>'"), 'missing --out failure should be explicit');
+
+const badFormat = runReporter(['--format=xml']);
+assert(badFormat.status !== 0, 'bad format should fail');
+assert(badFormat.stderr.includes("--format requires markdown or json, got 'xml'"), 'bad format failure should be explicit');
 
 writeFileSync(badManifestPath, JSON.stringify({ schema: 'wrong.schema', packs: [] }));
 const badSchema = runReporter(['--manifest', badManifestPath]);
