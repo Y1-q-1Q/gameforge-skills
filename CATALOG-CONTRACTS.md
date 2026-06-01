@@ -30,7 +30,14 @@ node scripts/validate-catalog-contracts.mjs --report catalog/contract-report.jso
 GF_STRICT_PACK_SKILLS=1 node scripts/validate-catalog-contracts.mjs --report catalog/strict-contract-report.json
 ```
 
-The optional `--report`/`--report=...` flag writes `gameforge.skills.catalogContractReport.v1` JSON with `ok`, `mode`, `counts`, `readiness`, `policy`, `warnings`, `warning_details`, and `errors`. The `policy` snapshot includes the validator allowlists for public skill categories and licenses, so Crown, CI, hub importers, and external catalog mirrors can explain why a catalog row passed or failed without importing local validator code. The report is intentionally generated on demand rather than committed by default.
+The optional `--report`/`--report=...` flag writes `gameforge.skills.catalogContractReport.v1` JSON with `ok`, `mode`, `counts`, `readiness`, `policy`, `warnings`, `warning_details`, and `errors`. The `policy` snapshot uses `gameforge.skills.catalogPolicy.v1` and includes public allowlists plus explicit reserved/denylisted lanes:
+
+- `allowed_skill_categories`: public catalog categories accepted by this repo;
+- `reserved_skill_categories`: categories intentionally kept out of the public catalog, such as `premium`, `paid`, `private`, and `internal`;
+- `allowed_skill_licenses`: licenses accepted for public skills;
+- `disallowed_skill_licenses`: licenses that are explicitly blocked for public catalog rows.
+
+Crown, CI, hub importers, and external catalog mirrors can explain both why a catalog row passed and why a premium/private or incompatible-license row was rejected without importing local validator code. The report is intentionally generated on demand rather than committed by default.
 
 ## Strict pack skill availability
 

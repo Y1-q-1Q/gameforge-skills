@@ -8,6 +8,7 @@
     "planned_pack_skill_references": 8
   },
   "policy": {
+    "schema": "gameforge.skills.catalogPolicy.v1",
     "allowed_skill_categories": [
       "animation",
       "architecture",
@@ -20,8 +21,20 @@
       "tools",
       "ui"
     ],
+    "reserved_skill_categories": [
+      "internal",
+      "paid",
+      "premium",
+      "private"
+    ],
     "allowed_skill_licenses": [
       "Apache-2.0"
+    ],
+    "disallowed_skill_licenses": [
+      "AGPL-3.0-only",
+      "GPL-3.0-only",
+      "Proprietary",
+      "UNLICENSED"
     ]
   },
   "readiness": {

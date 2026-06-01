@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync, statSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { allowedSkillCategories, allowedSkillLicenses } from './catalog-policy.mjs';
+import { describeCatalogPolicy } from './catalog-policy.mjs';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const root = dirname(scriptDir);
@@ -121,10 +121,7 @@ const manifest = {
     planned_pack_skills: plannedPackSkills,
     planned_pack_skill_references: plannedPackSkillReferences,
   },
-  policy: {
-    allowed_skill_categories: allowedSkillCategories,
-    allowed_skill_licenses: allowedSkillLicenses,
-  },
+  policy: describeCatalogPolicy(),
   readiness: {
     score: readinessScore,
     max_score: 100,

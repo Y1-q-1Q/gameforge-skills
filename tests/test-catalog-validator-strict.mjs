@@ -52,10 +52,15 @@ assert(softReport.readiness.status === 'mergeable', 'soft report should mark def
 assert(softReport.warnings.some((warning) => warning.includes('unity-savegame')), 'soft report should include warning details');
 assert(Array.isArray(softReport.warning_details), 'soft report should expose machine-readable warning details');
 assert(softReport.warning_details.length === 8, 'soft report should expose one warning detail per soft warning');
+assert(softReport.policy.schema === 'gameforge.skills.catalogPolicy.v1', 'soft report should expose catalog policy schema');
 assert(Array.isArray(softReport.policy.allowed_skill_categories), 'soft report should expose allowed skill categories policy');
 assert(softReport.policy.allowed_skill_categories.includes('networking'), 'soft report should include networking in category policy snapshot');
+assert(Array.isArray(softReport.policy.reserved_skill_categories), 'soft report should expose reserved skill categories policy');
+assert(softReport.policy.reserved_skill_categories.includes('premium'), 'soft report should reserve premium categories for non-public lanes');
 assert(Array.isArray(softReport.policy.allowed_skill_licenses), 'soft report should expose allowed skill licenses policy');
 assert(softReport.policy.allowed_skill_licenses.includes('Apache-2.0'), 'soft report should include Apache-2.0 in license policy snapshot');
+assert(Array.isArray(softReport.policy.disallowed_skill_licenses), 'soft report should expose disallowed skill licenses policy');
+assert(softReport.policy.disallowed_skill_licenses.includes('GPL-3.0-only'), 'soft report should expose incompatible license denylist');
 assert(
   softReport.warning_details.some((warning) => warning.type === 'planned-pack-skill' && warning.pack === 'indie-essentials-pack' && warning.field === 'skills' && warning.skill === 'unity-savegame'),
   'soft report should expose structured planned-skill warning metadata',
@@ -135,12 +140,12 @@ assert(
 copyFileSync(categoryFixturePath, categoryFixtureBackupPath);
 try {
   const originalCategoryFixture = readFileSync(categoryFixturePath, 'utf8');
-  writeFileSync(categoryFixturePath, originalCategoryFixture.replace('category: ui', 'category: monetization'));
+  writeFileSync(categoryFixturePath, originalCategoryFixture.replace('category: ui', 'category: premium'));
   const categoryGuard = runValidator({}, []);
   assert(categoryGuard.status !== 0, 'unknown skill category should fail validation');
   assert(
-    categoryGuard.stderr.includes("unity-ui: category 'monetization' is not in allowed skill categories"),
-    `unknown skill category failure should explain the allowlist breach
+    categoryGuard.stderr.includes("unity-ui: category 'premium' is reserved for non-public catalog lanes"),
+    `reserved skill category failure should explain the public/private lane boundary
 ${categoryGuard.stderr}`,
   );
 } finally {
@@ -152,10 +157,10 @@ try {
   const originalCategoryFixture = readFileSync(categoryFixturePath, 'utf8');
   writeFileSync(categoryFixturePath, originalCategoryFixture.replace('license: Apache-2.0', 'license: GPL-3.0-only'));
   const licenseGuard = runValidator({}, []);
-  assert(licenseGuard.status !== 0, 'unknown skill license should fail validation');
+  assert(licenseGuard.status !== 0, 'disallowed skill license should fail validation');
   assert(
-    licenseGuard.stderr.includes("unity-ui: license 'GPL-3.0-only' is not in allowed skill licenses: Apache-2.0"),
-    `unknown license failure should explain the allowlist breach\n${licenseGuard.stderr}`,
+    licenseGuard.stderr.includes("unity-ui: license 'GPL-3.0-only' is explicitly disallowed for public catalog skills"),
+    `disallowed license failure should explain the denylist breach\n${licenseGuard.stderr}`,
   );
 } finally {
   copyFileSync(categoryFixtureBackupPath, categoryFixturePath);

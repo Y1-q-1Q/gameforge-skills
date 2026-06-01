@@ -4,7 +4,15 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { allowedSkillCategories, allowedSkillCategorySet, allowedSkillLicenses, allowedSkillLicenseSet } from './catalog-policy.mjs';
+import {
+  allowedSkillCategories,
+  allowedSkillCategorySet,
+  allowedSkillLicenses,
+  allowedSkillLicenseSet,
+  describeCatalogPolicy,
+  disallowedSkillLicenseSet,
+  reservedSkillCategorySet,
+} from './catalog-policy.mjs';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const root = dirname(scriptDir);
@@ -140,10 +148,7 @@ function writeReport({ skillCount, packCount, strictPackSkills, maxWarnings }) {
         within_budget: warnings.length <= maxWarnings,
       },
     },
-    policy: {
-      allowed_skill_categories: allowedSkillCategories,
-      allowed_skill_licenses: allowedSkillLicenses,
-    },
+    policy: describeCatalogPolicy(),
     warnings,
     warning_details: warningDetails,
     errors,
@@ -200,12 +205,18 @@ for (const dir of skillDirs) {
     if (!scalar(fm, key)) fail(`${name}: missing required metadata '${key}'`);
   }
   const category = scalar(fm, 'category');
+  if (category && reservedSkillCategorySet.has(category)) {
+    fail(`${name}: category '${category}' is reserved for non-public catalog lanes`);
+  }
   if (category && !allowedSkillCategorySet.has(category)) {
     fail(`${name}: category '${category}' is not in allowed skill categories: ${allowedSkillCategories.join(', ')}`);
   }
   const declaredName = scalar(fm, 'name');
   if (declaredName && declaredName !== name) fail(`${name}: frontmatter name '${declaredName}' does not match directory`);
   const license = scalar(fm, 'license');
+  if (license && disallowedSkillLicenseSet.has(license)) {
+    fail(`${name}: license '${license}' is explicitly disallowed for public catalog skills`);
+  }
   if (license && !allowedSkillLicenseSet.has(license)) {
     fail(`${name}: license '${license}' is not in allowed skill licenses: ${allowedSkillLicenses.join(', ')}`);
   }
