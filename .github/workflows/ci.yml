@@ -43,6 +43,9 @@ jobs:
       - name: Check catalog validator strict/soft behavior
         run: node tests/test-catalog-validator-strict.mjs
 
+      - name: Check catalog policy constants
+        run: node tests/test-catalog-policy.mjs
+
       - name: Check strict pack skill availability
         run: GF_STRICT_PACK_SKILLS=1 node scripts/validate-catalog-contracts.mjs
         continue-on-error: true
