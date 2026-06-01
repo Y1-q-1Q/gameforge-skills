@@ -10,7 +10,7 @@ Unity architecture · Shaders · Netcode · Hot-reload · Performance · And mor
 [![Skills](https://img.shields.io/badge/skills-19-brightgreen.svg)](#skills-catalog)
 [![Unity](https://img.shields.io/badge/Unity-2021.3%2B-black.svg)](https://unity.com)
 
-[Getting Started](#getting-started) · [Skills Catalog](#skills-catalog) · [Catalog Manifest](docs/catalog-manifest.md) · [Premium](#premium-skills) · [Contributing](#contributing) · [Docs](https://gameforge.world)
+[Getting Started](#getting-started) · [First User Path](docs/first-user-adoption-path.md) · [Skills Catalog](#skills-catalog) · [Catalog Manifest](docs/catalog-manifest.md) · [Premium](#premium-skills) · [Contributing](#contributing) · [Docs](https://gameforge.world)
 
 </div>
 
